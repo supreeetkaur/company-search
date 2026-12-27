@@ -26,26 +26,32 @@ const FACTS = {
   capital: (c) => rupees(c.capital),
 };
 
+// Every detail of a company, in the order shown when a row is opened and in the comparison.
+const DETAILS = [
+  ['Name', (c) => esc(c.name)],
+  ['Old name', (c) => (c.oldName ? esc(c.oldName) : 'None on record')],
+  ['Company number', (c) => `<span class="num">${esc(c.number.slice(0, 8))}<wbr>${esc(c.number.slice(8, 15))}<wbr>${esc(c.number.slice(15))}</span>`], // where it may wrap
+  ['State', (c) => esc(c.state)],
+  ['Status', (c) => badge(c)],
+  ['Incorporated', (c) => fullDate(c.incorporated)],
+  ['Paid-up capital', (c) => `${rupees(c.capital)} <small>₹${c.capital.toLocaleString('en-IN')}</small>`],
+];
+const badge = (c) => `<span class="badge ${statusClass(c.status)}">${esc(c.status)}</span>`;
+
 function rowHtml({ company: c, matchedOld }, group) {
   const fact = (key, label) => {
     const get = FACTS[key];
     const differs = group.some((g) => get(g.company) !== get(c)); // bold means "this differs", colour means the status
-    const value = key === 'status' ? `<span class="badge ${statusClass(c.status)}">${esc(c.status)}</span>` : esc(get(c));
+    const value = key === 'status' ? badge(c) : esc(get(c));
     return `<span class="fact ${key}${differs ? ' differs' : ''}"><span class="k">${label}</span> ${value}</span>`;
   };
   const old = c.oldName && `<span class="old${matchedOld ? ' matched' : ''}">Formerly ${esc(c.oldName)}${matchedOld ? '<span class="why">Your search matched this old name</span>' : ''}</span>`;
   const others = index.sameName.get(c.name) - 1;
   const twins = group.length === 1 && others ? `<span class="old">${plural(others, 'other company has', 'other companies have')} this exact name</span>` : '';
-  const record = [
-    ['Registered name', esc(c.name)],
-    ['Old name', c.oldName ? esc(c.oldName) : 'None on record'],
-    ['Company number', `<span class="num">${esc(c.number)}</span> <button type="button" class="copy" data-copy="${esc(c.number)}">Copy number</button>`],
-    ['Incorporated', fullDate(c.incorporated)],
-    ['Status', esc(c.status)],
-    ['State', esc(c.state)],
-    ['Paid-up capital', `₹${c.capital.toLocaleString('en-IN')}`],
-  ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
-  return `<li><details class="row"><summary>
+  const copyButton = `<button type="button" class="copy" data-copy="${esc(c.number)}">Copy number</button>`;
+  const record = DETAILS.map(([label, get]) => `<div><dt>${label}</dt><dd>${get(c)}${label === 'Company number' ? copyButton : ''}</dd></div>`).join('');
+  const pick = `<label class="pick"><input type="checkbox" data-pick="${esc(c.number)}" aria-label="Compare ${esc(c.name)}, ${esc(c.number)}"${picks.includes(c) ? ' checked' : ''}></label>`; // beside the row, not inside it, so ticking never opens the row
+  return `<li>${pick}<details class="row"><summary>
     <span class="who"><span class="name">${esc(c.name)}</span><span class="num">${esc(c.number)}</span>${old}${twins}</span>
     <span class="line">${fact('state', 'State')}${fact('status', 'Status')}</span>
     <span class="line">${fact('year', 'Incorporated')}${fact('capital', 'Capital')}</span>
@@ -55,6 +61,7 @@ function rowHtml({ company: c, matchedOld }, group) {
 function listHtml(results) {
   const groups = groupByName(results);
   let shown = 0, html = '';
+  let dot = '<button type="button" class="dot" popovertarget="guide-3" aria-label="Guide 3: how to tell companies with the same name apart">3</button>'; // first group only
   for (const g of groups) {
     if (shown >= limit) break; // a group is never cut in half
     shown += g.length;
@@ -62,7 +69,8 @@ function listHtml(results) {
     const rows = g.map((r) => rowHtml(r, g)).join('');
     if (g.length === 1) { html += `<ul>${rows}</ul>`; continue; }
     const note = g.length === total ? `${total} companies have this exact name.` : `Showing ${g.length} of ${total} companies with this exact name.`;
-    html += `<div class="group"><div class="group-head"><h3>${esc(g[0].company.name)}</h3><p>${note} What differs is in bold.</p></div><ul class="alike">${rows}</ul></div>`;
+    html += `<div class="group"><div class="group-head"><h3>${esc(g[0].company.name)}</h3><p>${note} What differs is in bold.</p>${dot}</div><ul class="alike">${rows}</ul></div>`;
+    dot = '';
   }
   const head = '<div class="head" aria-hidden="true"><span>Company</span><span>State</span><span>Status</span><span>Incorporated</span><span class="capital">Paid-up capital</span></div>';
   const left = results.length - shown;
@@ -126,6 +134,7 @@ function view(a, typed, all, results) {
 }
 
 function draw() {
+  $('guide-3').hidePopover?.(); // its dot is about to be redrawn, or to go
   const typed = $('q').value.trim();
   const a = search(typed, index);
   const all = a.kind === 'empty' ? browseAll(index) : a.results;
@@ -172,6 +181,47 @@ function showResults() {
   if (matchMedia('(pointer: coarse), (max-width: 820px)').matches) { $('q').blur(); $('results').scrollIntoView(); }
   else { $('q').focus({ preventScroll: true }); scrollTo({ top: 0 }); }
 }
+
+// Compare. Picks are kept when the search or filters change, so companies from different searches can be compared.
+const MOST = 3;
+let picks = [];
+
+function drawPicks(text = [, 'Pick 1 or 2 more to compare.', 'You can add 1 more.', 'Ready to compare.'][picks.length]) {
+  $('picks').hidden = !picks.length;
+  $('picks-text').innerHTML = `<b>${picks.length} picked.</b> ${text}`;
+  $('picks-compare').disabled = picks.length < 2;
+  for (const box of document.querySelectorAll('[data-pick]')) box.checked = picks.some((c) => c.number === box.dataset.pick);
+  $('announce').textContent = picks.length ? $('picks-text').textContent : 'Nothing picked';
+}
+
+function pick(number, on) {
+  if (on && picks.length === MOST) return drawPicks(`The limit is ${MOST}. Untick one to pick another.`);
+  picks = on ? [...picks, index.rows.find((r) => r.company.number === number).company] : picks.filter((c) => c.number !== number);
+  drawPicks();
+}
+
+function drawCompare() {
+  const lines = DETAILS.map(([label, get]) => {
+    const values = picks.map(get), differs = new Set(values).size > 1;
+    return `<tr role="row"${differs ? ' class="differs"' : ''}><th role="rowheader" scope="row">${label} <span class="tell">${differs ? 'Different' : 'Same'}</span></th>${values.map((v) => `<td role="cell">${v}</td>`).join('')}</tr>`;
+  }).join('');
+  const remove = picks.map((c) => `<td role="cell"><button type="button" class="link" data-remove="${esc(c.number)}" aria-label="Remove ${esc(c.name)}, ${esc(c.number)}">Remove</button></td>`).join('');
+  $('compare').innerHTML = `<div class="compare-head"><h2 id="compare-title">Compare ${companies(picks.length)}</h2><button type="button" class="x" id="compare-close" aria-label="Close"></button></div>
+    <table role="table" style="--n: ${picks.length}">${lines}<tr role="row" class="remove"><td role="cell"></td>${remove}</tr></table>`;
+}
+function openCompare() { if (picks.length > 1) { drawCompare(); $('compare').showModal(); } }
+
+$('output').addEventListener('change', (e) => { if (e.target.dataset.pick) pick(e.target.dataset.pick, e.target.checked); });
+$('output').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset.pick) { e.preventDefault(); openCompare(); } }); // saves tabbing past every row to the button. preventDefault, or the same key press would also press Close
+$('picks-compare').addEventListener('click', openCompare);
+$('picks-clear').addEventListener('click', () => { picks = []; drawPicks(); (document.querySelector('[data-pick]') ?? $('q')).focus({ preventScroll: true }); });
+$('compare').addEventListener('click', (e) => {
+  const number = e.target.dataset.remove;
+  if (number) {
+    pick(number, false);
+    if (picks.length > 1) { drawCompare(); $('compare-close').focus(); } else { $('compare').close(); $('picks-clear').focus(); }
+  } else if (e.target === $('compare') || e.target.id === 'compare-close') $('compare').close(); // the dialog itself is only hit outside its contents
+});
 
 async function copy(button) {
   let text = 'Copied';

@@ -10,6 +10,8 @@ A search page over 600 made-up Indian companies that finds the right one even wh
 - Starts with all 600 companies, 25 at a time.
 - Filters by state and status, with a count beside each choice.
 - Puts companies with the exact same name together and shows what differs in bold.
+- Lets you tick 2 or 3 companies and see them side by side, with every difference marked.
+- Has three numbered dots that explain searching, filtering and telling same-name companies apart.
 - When nothing fits exactly, asks "Did you mean Vasundhra Chemicals?" and shows those results. If it left a word out, it says which one.
 - When nothing is close, says so and gives examples to click. It never shows random companies to fill the page.
 
@@ -64,6 +66,8 @@ Everything runs in the visitor's browser. There is no server, database or framew
 | Leave a word out only if the main name is known | Always dropping unknown words | Otherwise "Tata Steel" would list every steel company. |
 | Compare consonants for big typos | Allowing 3 wrong letters | Tried on 18,356 English words: 7 wrong guesses instead of 94. Three wrong letters also turned "Mahindra" into "Sahyadriya". |
 | Written rules | AI search | You can explain why each result is there, and test it. |
+| Keep ticked companies when the search changes | Clearing them | People compare companies from different searches. The bar at the bottom always shows how many are picked, and nothing is saved after the page is closed. |
+| The browser's own pop-up and dialog | Writing our own | Escape, tapping outside and keyboard focus are already handled. |
 | Same-name companies in one group | A plain ranked list | 308 of the 600 share their exact name with another company. |
 
 ## Known limits

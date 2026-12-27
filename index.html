@@ -22,7 +22,10 @@
     <p>Search 600 made-up companies by name, old name or company number.</p>
 
     <form id="form" class="search" role="search">
-      <label for="q">Company name or number</label>
+      <div class="strip">
+        <label for="q">Company name or number</label>
+        <button type="button" class="dot" popovertarget="guide-1" aria-label="Guide 1: how to search">1</button>
+      </div>
       <div>
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="m14 14 4.5 4.5"/></svg>
         <input id="q" type="search" placeholder="e.g. manthan logistics" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" autofocus>
@@ -58,6 +61,7 @@
           <div class="foot"><button type="button" class="plain" data-clear="status">Clear</button><button type="button" class="show" data-close></button></div>
         </div>
       </details>
+      <button type="button" class="dot" popovertarget="guide-2" aria-label="Guide 2: how to use the filters">2</button>
       <button type="button" class="link" id="clear-filters" data-clear="all" hidden>Clear filters</button>
       <h2 id="count"></h2>
     </div>
@@ -65,6 +69,34 @@
     <div id="output"><p>Loading companies…</p></div>
     <p id="announce" class="sr" role="status"></p>
   </main>
+
+  <div id="picks" role="region" aria-label="Companies to compare" hidden><div class="wrap">
+    <p><span id="picks-text"></span> <kbd>Enter opens the comparison</kbd></p>
+    <button type="button" class="plain" id="picks-clear">Clear</button>
+    <button type="button" class="show" id="picks-compare">Compare</button>
+  </div></div>
+
+  <dialog id="compare" aria-labelledby="compare-title"></dialog>
+
+  <!-- The three guide notes. The browser itself opens them, closes them on Escape or a tap outside, and keeps only one open. -->
+  <div popover id="guide-1" class="guide" role="dialog" aria-labelledby="guide-1-title">
+    <p class="how"><span>1</span>How to search<button type="button" class="x" popovertarget="guide-1" popovertargetaction="hide" aria-label="Close"></button></p>
+    <h2 id="guide-1-title">Type what you remember</h2>
+    <p>Part of a name, an old name, or the last 6 digits of the company number. Spelling mistakes are fine.</p>
+    <div class="matters"><h3>Why it matters</h3><p>Names on invoices and letters are often misspelt or out of date. When we have to guess, we say so.</p></div>
+  </div>
+  <div popover id="guide-2" class="guide" role="dialog" aria-labelledby="guide-2-title">
+    <p class="how"><span>2</span>How to narrow the list<button type="button" class="x" popovertarget="guide-2" popovertargetaction="hide" aria-label="Close"></button></p>
+    <h2 id="guide-2-title">Pick a state or a status</h2>
+    <p>Tick as many as you like. The count beside each one shows how many companies you would get.</p>
+    <div class="matters"><h3>Why it matters</h3><p>Status shows if a company is still running. Strike Off means it was removed from the register.</p></div>
+  </div>
+  <div popover id="guide-3" class="guide" role="dialog" aria-labelledby="guide-3-title">
+    <p class="how"><span>3</span>How to tell them apart<button type="button" class="x" popovertarget="guide-3" popovertargetaction="hide" aria-label="Close"></button></p>
+    <h2 id="guide-3-title">Same name, different companies</h2>
+    <p>What differs is in bold, and no two have the same company number. Tick 2 or 3 to see them side by side.</p>
+    <div class="matters"><h3>Why it matters</h3><p>It is easy to sign or file with the wrong one. Match the company number on your papers first.</p></div>
+  </div>
 
   <footer><div class="wrap">A take-home project. All 600 companies are made up, and this is not an official FileSure page.</div></footer>
   <noscript><p class="wrap">This search needs JavaScript turned on.</p></noscript>
