@@ -9,7 +9,8 @@ A search page over 600 made-up Indian companies that finds the right one even wh
 - Lets you type the state in the box, such as `manthan logistics kerala`.
 - Filters by state and status.
 - Puts companies with the exact same name together and shows what differs in bold.
-- Says clearly when nothing matches, and what to try next.
+- When nothing fits exactly, asks "Did you mean Vasundhra Chemicals?" and shows those results. If it left a word out, it says which one.
+- When nothing is close, says so and gives examples to click. It never shows random companies to fill the page.
 
 ## Run it
 
@@ -31,7 +32,7 @@ node test.js
 
 The three parts don't depend on each other, so they can run at the same time: `node test.js searches`, `node test.js names`, `node test.js typos`. The typo part is the slow one and can be split further, from `node test.js typos 1/4` to `4/4`.
 
-They check the 20 agreed searches (answers looked up in the CSV, not produced by the search), every first word with every trade against the CSV, every company's full name and number, and 10,781 one-letter typos.
+They check the 20 agreed searches (answers looked up in the CSV, not produced by the search), every first word with every trade against the CSV, every company's full name and number, 10,781 one-letter typos, the "Did you mean" messages, every city in the list, and a broken CSV.
 
 ## How the parts connect
 
@@ -47,23 +48,28 @@ Everything runs in the visitor's browser. There is no server, database or framew
 
 1. **Tidy** the text: capitals, punctuation, extra spaces.
 2. **Company number?** Match all or part of it. If it is slightly wrong, say no company has it and show the closest.
-3. **Set aside** a state name, and small words like Pvt, Ltd and India. Small words only break ties.
-4. **Every remaining word must match the same name**, exactly, in part, or with 1 or 2 wrong letters.
+3. **Set aside** a state name, big cities, and small words like Pvt, Ltd and India. Small words only break ties. The list has no cities, so the page says when it left one out.
+4. **Every remaining word must match the same name**, exactly, in part, with 1 or 2 wrong letters, or typed without vowels (`chmcls`).
 5. **Rank**: exact, then partial, then typo. Current name before old name. Then Active first, then newest.
+6. **Nothing found?** Show other states if the typed state has none. Then leave out words that are in no name, but only if the company's main name is still there. The page always says what it changed. A state picked in the filter is always respected.
 
 ## Decisions
 
 | Chose | Instead of | Why |
 |---|---|---|
 | Search in the browser | A server and database | 600 rows is 60 KB. It is instant, free to host and has little to break. |
-| Every word must match | Showing the nearest thing | Picking the wrong company is worse than being told there is no match. |
+| Every word must match first | Showing the nearest thing straight away | Picking the wrong company is worse than being told there is no match. |
+| Then "Did you mean", said openly | Leaving people at "no match" | People half-remember names. We help, but never hide that it is a guess. |
+| Leave a word out only if the main name is known | Always dropping unknown words | Otherwise "Tata Steel" would list every steel company. |
+| Compare consonants for big typos | Allowing 3 wrong letters | Tried on 18,356 English words: 7 wrong guesses instead of 94. Three wrong letters also turned "Mahindra" into "Sahyadriya". |
 | Written rules | AI search | You can explain why each result is there, and test it. |
 | Same-name companies in one group | A plain ranked list | 308 of the 600 share their exact name with another company. |
 
 ## Known limits
 
 - It loads the whole list, which is right for 600 companies and wrong for millions. A full register needs a search server.
-- Badly misspelt words (3 or more wrong letters) are not matched.
-- Cities are not in the data, so `manthan logistics mumbai` finds no match and suggests Manthan Logistics.
+- Three or more wrong letters are mostly not matched, unless only vowels are missing.
+- A real name can look like a typo. "Nalco" asks "Did you mean Falconry?"
+- The city list is short and spelled exactly. "Chenai" is treated as an unknown word. Agra is left out because it is one letter from "Agro".
 - Names must be typed in English letters.
 - The CSV reader does not accept commas inside a company name. It stops with an error instead of showing wrong data.

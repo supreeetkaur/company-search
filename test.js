@@ -4,7 +4,7 @@
 // The right answers below were looked up in companies.csv by hand, not produced by the search.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseCsv, buildIndex, search, applyFilters, mistakes, groupByName } from './search.js';
+import { parseCsv, buildIndex, search, applyFilters, mistakes, groupByName, CITIES } from './search.js';
 
 const companies = parseCsv(readFileSync(new URL('./companies.csv', import.meta.url), 'utf8'));
 const index = buildIndex(companies);
@@ -79,7 +79,6 @@ test('state in the box', () => {
   same('manthan logistics kerala', ['137675']); same('manthan logistics kerela', ['137675']);
   same('up devgiri agro', ['136853', '109727']); same('kaveriya trading tamil nadu', ['100274']);
   assert.equal(find('west bengal').results.length, 57);
-  assert.equal(find('manthan logistics gujarat').elsewhere, 7);
 });
 test('no "no match" flashes while typing', () => {
   for (const q of ['manthan logistics private limited', 'vasundhra foods west bengal', 'kaveriya trading india', 'bluepeak infra kerala', 'chandika textiles uttar pradesh']) {
@@ -103,6 +102,78 @@ test('well-known real companies never match', () => {
   assert.deepEqual(wrong, []);
 });
 
+// "Did you mean": what the page must admit to when nothing fits exactly
+const VASUNDHRA = ['109316', '133291', '165897', '112741', '155485'], MANTHAN = ['147813', '157129', '100685', '104110', '137675', '125756', '175761'];
+const admits = (q) => { const { guesses, cities, dropped, noneIn } = find(q); return { guesses, cities, dropped, noneIn }; };
+const nothing = { guesses: [], cities: [], dropped: [], noneIn: undefined };
+test('did you mean: a corrected spelling is named, with its results', () => {
+  for (const q of ['vasundhara chemicals', 'vsundhra chmcls', 'vasundara kemicals']) { same(q, VASUNDHRA); assert.deepEqual(admits(q), { ...nothing, guesses: ['Vasundhra Chemicals'] }, q); }
+  assert.deepEqual(find('harborly infra').guesses, ['Harbourly Infra']); // an old name
+  assert.deepEqual(find('manthan agra').guesses, ['Manthan Agro']); // why Agra is not in the city list
+});
+test('did you mean: a word that is in no name is left out and named', () => {
+  same('vasundhara chemicals xyzzy', VASUNDHRA); same('manthan logistics xyzzy', MANTHAN);
+  assert.deepEqual(admits('manthan logistics xyzzy'), { ...nothing, dropped: ['xyzzy'] });
+  assert.equal(find('vasundhara chemicals xyzzy').about, 'Vasundhra Chemicals');
+  same('manthan logistics privet limited', ['137675', ...MANTHAN.filter((n) => n !== '137675')]); // "limited" puts the Limited company first
+});
+test('did you mean: real words that are never together give names to click', () => {
+  for (const q of ['nilgirica software', 'nilgirica sftware']) { const a = find(q); assert.equal(a.kind, 'none'); assert.ok(a.names.length > 1 && a.names.every((n) => n.label.startsWith('Nilgirica ') && find(n.label).kind === 'found')); }
+});
+test('did you mean: nothing close shows no companies, also while typing', () => {
+  for (const full of ['google', 'asdfgh', 'tata steel', 'reliance steels', 'reliance industries', 'sun chemicals', 'mahindra logistics', 'adani infra', 'godrej agro', 'cipla mumbai']) {
+    const from = full.includes(' ') ? full.indexOf(' ') : full.length;
+    for (let i = from; i <= full.length; i++) { const a = find(full.slice(0, i)); assert.equal(a.kind, 'none', full.slice(0, i)); assert.deepEqual(a.names, [], full.slice(0, i)); }
+  }
+});
+test('one letter repeated finds nothing', () => {
+  for (const l of 'abcdefghijklmnopqrstuvwxyz') for (const n of [4, 5, 8, 99]) {
+    const a = find(l.repeat(n)); assert.equal(a.kind, 'none', `${l} x ${n}`); assert.deepEqual(a.names, [], `${l} x ${n}`);
+  }
+  same('manthan xxxxx', last6(find('manthan'))); assert.deepEqual(find('manthan xxxxx').guesses, ['Manthan']);
+});
+test('did you mean: words typed without vowels', () => {
+  const missed = [...index.words].filter((w) => find(w[0] + w.slice(1).replace(/[aeiou]/g, '')).about?.toLowerCase() !== w);
+  console.log(`      ${index.words.size - missed.length} of ${index.words.size} found, missed: ${missed.join(', ')}`);
+  assert.ok(missed.length <= 5);
+});
+test('cities: none is a word in a company name', () => {
+  assert.deepEqual([...CITIES].filter((c) => index.words.has(c) || index.joined.has(c)), []);
+});
+test('cities: left out and named, for every city in the list', () => {
+  const manthan = last6(find('manthan'));
+  for (const c of CITIES) {
+    assert.equal(find(c).kind, 'city', c); same(`manthan ${c}`, manthan); assert.equal(find(`manthan ${c}`).cities.length, 1, c);
+    for (let i = 4; i < c.length; i++) assert.deepEqual(find(`manthan ${c.slice(0, i)}`).guesses, [], c.slice(0, i)); // no wrong guess while typing it
+  }
+  assert.deepEqual(admits('manthan chennai'), { ...nothing, cities: ['Chennai'] });
+  assert.deepEqual(admits('manthan logistics navi mumbai'), { ...nothing, cities: ['Navi Mumbai'] });
+  assert.deepEqual(admits('vasundhara chemicals chennai'), { ...nothing, guesses: ['Vasundhra Chemicals'], cities: ['Chennai'] });
+});
+test('typed state with none shows the other states; a picked state is respected', () => {
+  same('manthan logistics gujarat', MANTHAN); assert.deepEqual(admits('manthan logistics gujarat'), { ...nothing, noneIn: 'Gujarat' });
+  same('manthan logistics', [], ['Gujarat']); same('manthan logistics gujarat', [], ['Gujarat']);
+  assert.deepEqual(admits('manthan logistics kerala'), nothing);
+});
+
+test('every kind of answer has all the parts the page reads', () => {
+  const parts = Object.keys(find('google')).sort();
+  for (const q of ['', '🙂', 'a'.repeat(200), '12', 'pvt ltd', 'chennai', '999999', '113974', 'U67404TN1997PTC113974', 'manthan', 'kerala']) {
+    const a = find(q); for (const k of parts) assert.ok(a[k] !== undefined, `"${q.slice(0, 20)}" has no ${k}`);
+  }
+});
+
+// The CSV itself
+const HEAD = 'company_number,name,old_name,state,incorporated,status,paid_up_capital_inr';
+test('a broken CSV says what is wrong', () => {
+  assert.throws(() => parseCsv(`${HEAD}\nU1,A Ltd,,Delhi,2001-01-01,Active,100000\nU2,B, C Ltd,,Delhi,2001-01-01,Active,100000`), /Row 3 has 8 values instead of 7/);
+  assert.throws(() => parseCsv('<!doctype html><p>Not found</p>'), /column “company_number” is missing/);
+});
+test('statuses come from the CSV, including a new one', () => {
+  assert.deepEqual(index.statuses, ['Active', 'Amalgamated', 'Strike Off', 'Under Liquidation']);
+  assert.ok(buildIndex(parseCsv(`${HEAD}\nU1,A Ltd,,Delhi,2001-01-01,Dormant,100000`)).statuses.includes('Dormant'));
+});
+
 part = 'names'; // whole-list sweeps
 const brands = [...new Set(companies.map((c) => c.name.split(' ')[0]))];
 const trades = [...new Set(companies.map((c) => c.name.split(' ')[1]))];
@@ -110,10 +181,12 @@ test(`every first word x every trade (${brands.length * trades.length} searches)
   for (const b of brands) for (const t of trades) {
     const want = companies.filter((c) => c.name.startsWith(`${b} ${t} `) || c.oldName.startsWith(`${b} ${t} `)).map((c) => c.number).sort();
     assert.deepEqual(find(`${b} ${t}`).results.map((r) => r.company.number).sort(), want, `${b} ${t}`);
+    if (want.length) assert.deepEqual(admits(`${b} ${t}`), nothing, `${b} ${t}`); // an exact match never shows a message
   }
 });
 test('every full name puts a company with that name first; every number finds only itself', () => {
   for (const c of companies) {
+    assert.deepEqual(admits(c.name), nothing, c.name);
     assert.equal(names(find(c.name))[0].replace(/[()]/g, ''), c.name.replace(/[()]/g, ''));
     assert.deepEqual(find(c.number).results.map((r) => r.company), [c]);
     if (c.oldName) assert.ok(find(c.oldName).results.some((r) => r.company === c), c.oldName);

@@ -6,6 +6,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const plural = (n, one, many) => `${n.toLocaleString('en-IN')} ${n === 1 ? one : many}`;
 const companies = (n) => plural(n, 'company', 'companies');
+const quoteAll = (words, joiner = 'conjunction') => new Intl.ListFormat('en-GB', { type: joiner }).format(words.map((w) => `“${esc(short(w))}”`));
 const short = (s) => (s.length > 60 ? `${s.slice(0, 60)}…` : s);
 
 let index, limit = PAGE, announceTimer;
@@ -73,9 +74,22 @@ const EXAMPLES = [
   ['A company number', 'U67404TN1997PTC113974'],
   ['Just the last 6 digits', '113974'],
 ];
-const examplesHtml = `<h2>Try one of these</h2><dl class="examples">${EXAMPLES.map(([k, q]) =>
+const examplesHtml = `<h3>Try one of these</h3><dl class="examples">${EXAMPLES.map(([k, q]) =>
   `<div><dt>${k}</dt><dd><button type="button" class="link" data-search="${q}">${q}</button></dd></div>`).join('')}</dl>
   <p class="hint">Or pick a state or status above to browse the list.</p>`;
+
+const nameButtons = (names, after = '') => names.map((n) => `<button type="button" class="link" data-search="${esc(n)}">${esc(n)}${after}</button>`);
+
+// What we changed or left out to get these results. Empty when everything typed was found.
+function notes(a, shown) {
+  const about = esc(short(a.about)), lines = [];
+  if (a.dropped.length) lines.push(`We couldn’t find ${quoteAll(a.dropped)}, so these are results for ${about}.`);
+  else if (a.guesses.length === 1) lines.push(`Did you mean ${nameButtons(a.guesses, '?')}`);
+  else if (a.guesses.length) lines.push(`Did you mean one of these? <span class="options">${nameButtons(a.guesses).join('')}</span>`);
+  if (a.noneIn) lines.push(`No ${about} in ${esc(a.noneIn)}. ${shown === 1 ? 'Here is 1 in another state.' : `Here are ${shown.toLocaleString('en-IN')} in other states.`}`);
+  if (a.cities.length) lines.push(`This list has states, not cities, so we left out ${quoteAll(a.cities)}.`);
+  return lines;
+}
 
 const message = (title, body, extra = '') => ({ say: title, html: `<div class="message"><h2>${title}</h2>${body.map((b) => `<p>${b}</p>`).join('')}${extra}</div>` });
 const filtersOn = () => filters.state.picked.size + filters.status.picked.size > 0;
@@ -87,39 +101,40 @@ function view() {
   const a = search(typed, index);
   const quoted = `“${esc(short(typed))}”`;
 
-  if (a.kind === 'empty' && !filtersOn()) return { say: '', html: examplesHtml };
+  if (a.kind === 'empty' && !filtersOn()) return { say: '', html: `<div class="message">${examplesHtml}</div>` };
   if (a.kind === 'empty' || a.kind === 'found') {
     const all = a.kind === 'empty' ? browseAll(index) : a.results;
     const results = applyFilters(all, filters.state.picked, filters.status.picked);
     if (results.length) {
-      const guess = results[0].guessed ? `<p class="guess">Nothing is spelled exactly like ${quoted}. These are the closest spellings.</p>` : '';
-      const say = `${companies(results.length)}${a.state ? ` in ${a.state}` : ''}`;
-      return { say, html: `<div class="bar"><h2 class="count">${say}</h2>${filtersOn() ? clearButton : ''}</div>${guess}${listHtml(results)}` };
+      const lines = notes(a, results.length);
+      const count = `${companies(results.length)}${a.state ? ` in ${a.state}` : ''}`;
+      const note = lines.length ? `<div class="note">${lines.map((l) => `<p>${l}</p>`).join('')}</div>` : '';
+      return {
+        say: [...lines, count].join(' ').replace(/<[^>]*>/g, ' '),
+        html: `${note}<div class="bar"><h2 class="count">${count}</h2>${filtersOn() ? clearButton : ''}</div>${listHtml(results)}`,
+      };
     }
     return a.kind === 'empty'
       ? message('No companies fit these filters', [`You picked: ${filterWords()}.`], clearButton)
-      : message(`No match for ${quoted} with these filters`, [`You picked: ${filterWords()}. Without the filters, ${companies(all.length)} ${all.length === 1 ? 'matches' : 'match'}.`], clearButton);
+      : message(`No match for ${quoted} with these filters`, [`You picked: ${filterWords()}. Without the filters there ${all.length === 1 ? 'is 1 result' : `are ${all.length} results`}.`], clearButton);
   }
   if (a.kind === 'unreadable') return message('We can’t search for that', ['Use English letters or numbers, for example “manthan logistics”.']);
   if (a.kind === 'long') return message('That’s too long to be a company name', ['Try just the main two words of the name, or the company number.']);
   if (a.kind === 'short') return message('Type at least 3 characters of the number', ['The last 6 digits are enough to find one company.']);
   if (a.kind === 'small') return message('Add a more specific word', [`Nearly every company has words like ${quoted} in its name. Add the main word, for example “manthan”.`]);
+  if (a.kind === 'city') return message('This list has states, not cities', ['Type a company name, or a state such as Maharashtra.'], examplesHtml);
   if (a.kind === 'noNumber') {
     return a.closest.length
       ? message(`No company has the number ${quoted}`, ['The closest number is below. Check every character before you rely on it.'], listHtml(a.closest))
       : message(`No company has the number ${quoted}`, ['Check it for a missing or swapped digit, or search by name instead.']);
   }
 
-  // Nothing matches: say why, then what to try.
-  const why = [];
-  if (a.elsewhere) why.push(`There is no such company in ${esc(a.state)}, but ${companies(a.elsewhere)} in other states ${a.elsewhere === 1 ? 'matches' : 'match'}.`);
-  else if (a.unknown.length && a.unknown.length < 4) why.push(`No company name here has ${a.unknown.map((w) => `“${esc(short(w))}”`).join(' or ')} in it.`);
-  else if (!a.unknown.length && a.names.length) why.push('These words are in the list, but never together in one company name.');
-  const next = a.elsewhere
-    ? `<button type="button" class="link" data-search="${esc(a.withoutState)}">Search all states</button>`
-    : a.names.length
-      ? `<h3>Closest names</h3><ul class="names">${a.names.map((n) => `<li><button type="button" class="link" data-search="${esc(n.label)}">${esc(n.label)}</button> <span>${companies(n.count)}</span></li>`).join('')}</ul>`
-      : '<h3>What to try next</h3><ul class="tips"><li>Type only the first word of the name</li><li>Try the name the company had before</li><li>Use the company number, or just its last 6 digits</li></ul>';
+  // Nothing matches: say why, then names or examples to click.
+  const why = a.unknown.length ? (a.unknown.length < 4 ? [`No company name here has ${quoteAll(a.unknown, 'disjunction')} in it.`] : [])
+    : a.names.length ? ['These words are in the list, but never together in one company name.'] : [];
+  const next = a.names.length
+    ? `<h3>Did you mean one of these?</h3><ul class="names">${a.names.map((n) => `<li>${nameButtons([n.label])} <span>${companies(n.count)}</span></li>`).join('')}</ul>`
+    : examplesHtml;
   return message(`No match for ${quoted}`, why, next + (filtersOn() ? clearButton : ''));
 }
 
@@ -179,20 +194,22 @@ $('q').addEventListener('input', () => { if (index) redraw(); });
 $('clear-q').addEventListener('click', () => { $('q').value = ''; if (index) redraw(); $('q').focus(); });
 $('form').addEventListener('submit', (e) => { e.preventDefault(); if (matchMedia('(pointer: coarse)').matches) $('q').blur(); }); // hides the phone keyboard
 
+// Each thing that can go wrong gets its own message, so a mistake in the CSV is never blamed on the internet.
 async function start() {
+  const retry = '<button type="button" class="link" data-retry>Try again</button>';
+  const failed = (title, body, extra) => { $('output').innerHTML = message(title, [body], extra).html; };
+  let res, text;
   try {
-    const res = await fetch('companies.csv');
-    if (!res.ok) throw new Error(`companies.csv: ${res.status}`);
-    const built = buildIndex(parseCsv(await res.text()));
-    if (!index) {
-      setUpFilter('state', built.states);
-      setUpFilter('status', ['Active', 'Under Liquidation', 'Strike Off', 'Amalgamated']);
-    }
-    index = built;
-    draw();
-  } catch (err) {
-    console.error(err);
-    $('output').innerHTML = message('The company list didn’t load', ['Check your internet connection and try again.'], '<button type="button" class="link" data-retry>Try again</button>').html;
-  }
+    res = await fetch('companies.csv');
+    text = await res.text();
+  } catch { return failed('The company list didn’t load', 'Check your internet connection and try again.', retry); }
+  if (!res.ok) return failed('The company list isn’t available', `The website couldn’t send it (error ${res.status}). This isn’t your internet connection.`, retry);
+  let list;
+  try { list = parseCsv(text); } catch (err) { return failed('The company list has a mistake in it', `${esc(err.message)} This isn’t your internet connection. The search will work again once companies.csv is fixed.`); }
+
+  index = buildIndex(list);
+  setUpFilter('state', index.states);
+  setUpFilter('status', index.statuses);
+  draw();
 }
 start();
