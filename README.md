@@ -7,7 +7,8 @@ A search page over 600 made-up Indian companies that finds the right one even wh
 - Finds a company by current name, old name or company number, in full or in part.
 - Copes with spelling mistakes, missing or extra spaces, capitals, word order, and Pvt / Private, Ltd / Limited, India / (India).
 - Lets you type the state in the box, such as `manthan logistics kerala`.
-- Filters by state and status.
+- Starts with all 600 companies, 25 at a time.
+- Filters by state and status, with a count beside each choice.
 - Puts companies with the exact same name together and shows what differs in bold.
 - When nothing fits exactly, asks "Did you mean Vasundhra Chemicals?" and shows those results. If it left a word out, it says which one.
 - When nothing is close, says so and gives examples to click. It never shows random companies to fill the page.
@@ -42,7 +43,7 @@ companies.csv  ->  search.js (the rules)  ->  app.js (draws the page)  ->  index
                      test.js checks the same rules the page uses
 ```
 
-Everything runs in the visitor's browser. There is no server, database or framework.
+Everything runs in the visitor's browser. There is no server, database or framework. `assets/` holds the logo and the Geist font (SIL Open Font License 1.1), so the page doesn't load anything from other websites.
 
 ## How a search works
 

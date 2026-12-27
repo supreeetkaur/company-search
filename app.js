@@ -11,43 +11,45 @@ const short = (s) => (s.length > 60 ? `${s.slice(0, 60)}…` : s);
 
 let index, limit = PAGE, announceTimer;
 const filters = {
-  state: { all: 'All states', many: 'states', picked: new Set() },
-  status: { all: 'All statuses', many: 'statuses', picked: new Set() },
+  state: { name: 'State', of: (c) => c.state, picked: new Set() },
+  status: { name: 'Status', of: (c) => c.status, picked: new Set() },
 };
 
 const rupees = (n) => (n >= 1e7 ? `₹${(n / 1e7).toFixed(2)} crore` : `₹${n / 1e5} lakh`);
 const fullDate = (d) => new Date(`${d}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 const statusClass = (s) => s.toLowerCase().replace(/ /g, '-');
 
-const FACTS = [
-  ['State', 'state', (c) => c.state],
-  ['Status', 'status', (c) => c.status],
-  ['Incorporated', 'year', (c) => c.incorporated.slice(0, 4)],
-  ['Paid-up capital', 'capital', (c) => rupees(c.capital)],
-  ['Company number', 'number', (c) => c.number],
-];
+const FACTS = {
+  state: (c) => c.state,
+  status: (c) => c.status,
+  year: (c) => c.incorporated.slice(0, 4),
+  capital: (c) => rupees(c.capital),
+};
 
 function rowHtml({ company: c, matchedOld }, group) {
-  const compare = group.length > 1;
-  const facts = FACTS.map(([label, key, get]) => {
-    const differs = compare && group.some((g) => get(g.company) !== get(c));
-    const tone = compare ? (differs ? ' differs' : ' same') : '';
+  const fact = (key, label) => {
+    const get = FACTS[key];
+    const differs = group.some((g) => get(g.company) !== get(c)); // bold means "this differs", colour means the status
     const value = key === 'status' ? `<span class="badge ${statusClass(c.status)}">${esc(c.status)}</span>` : esc(get(c));
-    return `<span class="fact ${key}${tone}"><span class="k">${label}</span><span class="v">${value}</span></span>`;
-  }).join('');
+    return `<span class="fact ${key}${differs ? ' differs' : ''}"><span class="k">${label}</span> ${value}</span>`;
+  };
   const old = c.oldName && `<span class="old${matchedOld ? ' matched' : ''}">Formerly ${esc(c.oldName)}${matchedOld ? '<span class="why">Your search matched this old name</span>' : ''}</span>`;
   const others = index.sameName.get(c.name) - 1;
   const twins = group.length === 1 && others ? `<span class="old">${plural(others, 'other company has', 'other companies have')} this exact name</span>` : '';
   const record = [
     ['Registered name', esc(c.name)],
     ['Old name', c.oldName ? esc(c.oldName) : 'None on record'],
-    ['Company number', `<span class="num">${esc(c.number)}</span> <button type="button" class="copy" data-copy="${esc(c.number)}">Copy company number</button>`],
+    ['Company number', `<span class="num">${esc(c.number)}</span> <button type="button" class="copy" data-copy="${esc(c.number)}">Copy number</button>`],
     ['Incorporated', fullDate(c.incorporated)],
     ['Status', esc(c.status)],
     ['State', esc(c.state)],
     ['Paid-up capital', `₹${c.capital.toLocaleString('en-IN')}`],
   ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
-  return `<li><details class="row"><summary><span class="who"><span class="name">${esc(c.name)}</span>${old}${twins}</span>${facts}</summary><dl class="record">${record}</dl></details></li>`;
+  return `<li><details class="row"><summary>
+    <span class="who"><span class="name">${esc(c.name)}</span><span class="num">${esc(c.number)}</span>${old}${twins}</span>
+    <span class="line">${fact('state', 'State')}${fact('status', 'Status')}</span>
+    <span class="line">${fact('year', 'Incorporated')}${fact('capital', 'Capital')}</span>
+  </summary><dl class="record">${record}</dl></details></li>`;
 }
 
 function listHtml(results) {
@@ -62,21 +64,12 @@ function listHtml(results) {
     const note = g.length === total ? `${total} companies have this exact name.` : `Showing ${g.length} of ${total} companies with this exact name.`;
     html += `<div class="group"><div class="group-head"><h3>${esc(g[0].company.name)}</h3><p>${note} What differs is in bold.</p></div><ul class="alike">${rows}</ul></div>`;
   }
-  const head = `<div class="head" aria-hidden="true"><span>Company</span>${FACTS.map(([l, k]) => `<span class="${k}">${l}</span>`).join('')}</div>`;
+  const head = '<div class="head" aria-hidden="true"><span>Company</span><span>State</span><span>Status</span><span>Incorporated</span><span class="capital">Paid-up capital</span></div>';
   const left = results.length - shown;
   return `<div class="list">${head}${html}</div>${left > 0 ? `<button type="button" class="more" data-more>Show more (${left} left)</button>` : ''}`;
 }
 
-const EXAMPLES = [
-  ['Part of a name', 'manthan logistics'],
-  ['A spelling mistake', 'vasundhara chemicals'],
-  ['An old name', 'harbourly infra'],
-  ['A company number', 'U67404TN1997PTC113974'],
-  ['Just the last 6 digits', '113974'],
-];
-const examplesHtml = `<h3>Try one of these</h3><dl class="examples">${EXAMPLES.map(([k, q]) =>
-  `<div><dt>${k}</dt><dd><button type="button" class="link" data-search="${q}">${q}</button></dd></div>`).join('')}</dl>
-  <p class="hint">Or pick a state or status above to browse the list.</p>`;
+const examplesHtml = `<h3>Try one of these</h3><div class="try">${$('try').innerHTML}</div>`;
 
 const nameButtons = (names, after = '') => names.map((n) => `<button type="button" class="link" data-search="${esc(n)}">${esc(n)}${after}</button>`);
 
@@ -86,37 +79,31 @@ function notes(a, shown) {
   if (a.dropped.length) lines.push(`We couldn’t find ${quoteAll(a.dropped)}, so these are results for ${about}.`);
   else if (a.guesses.length === 1) lines.push(`Did you mean ${nameButtons(a.guesses, '?')}`);
   else if (a.guesses.length) lines.push(`Did you mean one of these? <span class="options">${nameButtons(a.guesses).join('')}</span>`);
-  if (a.noneIn) lines.push(`No ${about} in ${esc(a.noneIn)}. ${shown === 1 ? 'Here is 1 in another state.' : `Here are ${shown.toLocaleString('en-IN')} in other states.`}`);
+  if (a.noneIn) lines.push(`No ${about} in ${esc(a.noneIn)}. ${shown === 0 ? '' : shown === 1 ? 'Here is 1 in another state.' : `Here are ${shown.toLocaleString('en-IN')} in other states.`}`);
   if (a.cities.length) lines.push(`This list has states, not cities, so we left out ${quoteAll(a.cities)}.`);
   return lines;
 }
 
 const message = (title, body, extra = '') => ({ say: title, html: `<div class="message"><h2>${title}</h2>${body.map((b) => `<p>${b}</p>`).join('')}${extra}</div>` });
 const filtersOn = () => filters.state.picked.size + filters.status.picked.size > 0;
-const clearButton = '<button type="button" class="link" data-clear>Clear filters</button>';
+const clearButton = '<button type="button" class="link" data-clear="all">Clear filters</button>';
 const filterWords = () => [...filters.state.picked, ...filters.status.picked].map(esc).join(', ');
 
-function view() {
-  const typed = $('q').value.trim();
-  const a = search(typed, index);
+// Decides what to show: html for the results area, and if there are any, the count and the note above them.
+function view(a, typed, all, results) {
   const quoted = `“${esc(short(typed))}”`;
 
-  if (a.kind === 'empty' && !filtersOn()) return { say: '', html: `<div class="message">${examplesHtml}</div>` };
   if (a.kind === 'empty' || a.kind === 'found') {
-    const all = a.kind === 'empty' ? browseAll(index) : a.results;
-    const results = applyFilters(all, filters.state.picked, filters.status.picked);
+    const lines = notes(a, results.length);
+    const note = lines.length ? `<div class="note"><small>Not an exact match</small><div>${lines.map((l) => `<p>${l}</p>`).join('')}</div></div>` : '';
     if (results.length) {
-      const lines = notes(a, results.length);
-      const count = `${companies(results.length)}${a.state ? ` in ${a.state}` : ''}`;
-      const note = lines.length ? `<div class="note">${lines.map((l) => `<p>${l}</p>`).join('')}</div>` : '';
-      return {
-        say: [...lines, count].join(' ').replace(/<[^>]*>/g, ' '),
-        html: `${note}<div class="bar"><h2 class="count">${count}</h2>${filtersOn() ? clearButton : ''}</div>${listHtml(results)}`,
-      };
+      const count = a.kind === 'empty' && !filtersOn() ? `All ${companies(all.length)}` : `${companies(results.length)}${a.state ? ` in ${a.state}` : ''}`;
+      return { say: [...lines, count].join(' ').replace(/<[^>]*>/g, ' '), note, count, html: listHtml(results) };
     }
-    return a.kind === 'empty'
+    const none = a.kind === 'empty'
       ? message('No companies fit these filters', [`You picked: ${filterWords()}.`], clearButton)
       : message(`No match for ${quoted} with these filters`, [`You picked: ${filterWords()}. Without the filters there ${all.length === 1 ? 'is 1 result' : `are ${all.length} results`}.`], clearButton);
+    return { ...none, note };
   }
   if (a.kind === 'unreadable') return message('We can’t search for that', ['Use English letters or numbers, for example “manthan logistics”.']);
   if (a.kind === 'long') return message('That’s too long to be a company name', ['Try just the main two words of the name, or the company number.']);
@@ -139,32 +126,51 @@ function view() {
 }
 
 function draw() {
-  const { say, html } = view();
+  const typed = $('q').value.trim();
+  const a = search(typed, index);
+  const all = a.kind === 'empty' ? browseAll(index) : a.results;
+  const results = applyFilters(all, filters.state.picked, filters.status.picked);
+  const { say, html, note = '', count = '' } = view(a, typed, all, results);
+  $('note').innerHTML = note;
+  $('count').textContent = count;
   $('output').innerHTML = html;
   $('clear-q').hidden = !$('q').value;
+  $('clear-filters').hidden = !filtersOn();
+  drawFilter('state', applyFilters(all, new Set(), filters.status.picked), results.length);
+  drawFilter('status', applyFilters(all, filters.state.picked, new Set()), results.length);
   clearTimeout(announceTimer); // screen readers hear the result once typing pauses
   announceTimer = setTimeout(() => { $('announce').innerHTML = say; }, 500);
 }
 const redraw = () => { limit = PAGE; draw(); };
 
-function drawFilterLabels() {
-  for (const [key, f] of Object.entries(filters)) {
-    const picked = [...f.picked];
-    $(`${key}-value`).textContent = picked.length === 0 ? f.all : picked.length === 1 ? picked[0] : `${picked.length} ${f.many}`;
-    $(`${key}-filter`).classList.toggle('on', picked.length > 0);
+// The count beside each option is how many you would get by ticking only that one, with what is typed and the other filter.
+function drawFilter(key, results, showing) {
+  const box = $(`${key}-filter`), { name, of, picked } = filters[key];
+  const counts = [...box.querySelectorAll('label')].map((label) => [label, results.filter((r) => of(r.company) === label.firstChild.value).length]);
+  const most = Math.max(1, ...counts.map(([, n]) => n));
+  for (const [label, n] of counts) {
+    label.firstChild.checked = picked.has(label.firstChild.value);
+    label.querySelector('.n').textContent = n;
+    label.style.setProperty('--share', `${(n / most) * 100}%`);
   }
+  box.querySelector('summary span').textContent = picked.size === 0 ? name : `${name}: ${picked.size === 1 ? [...picked][0] : `${picked.size} picked`}`;
+  box.classList.toggle('on', picked.size > 0);
+  box.querySelector('[data-close]').textContent = `Show ${companies(showing)}`;
 }
 
 function setUpFilter(key, options) {
-  const box = $(`${key}-filter`), f = filters[key];
-  box.querySelector('fieldset').insertAdjacentHTML('beforeend', options.map((o) => `<label><input type="checkbox" value="${esc(o)}"><span>${esc(o)}</span></label>`).join(''));
-  box.addEventListener('change', (e) => {
-    f.picked[e.target.checked ? 'add' : 'delete'](e.target.value);
-    drawFilterLabels(); redraw();
-  });
+  const box = $(`${key}-filter`), { picked } = filters[key];
+  box.querySelector('fieldset').insertAdjacentHTML('beforeend', options.map((o) => `<label><input type="checkbox" value="${esc(o)}"><span>${esc(o)}</span> <span class="n"></span></label>`).join(''));
+  box.addEventListener('change', (e) => { picked[e.target.checked ? 'add' : 'delete'](e.target.value); redraw(); });
   box.addEventListener('keydown', (e) => { if (e.key === 'Escape' && box.open) { box.open = false; box.querySelector('summary').focus(); } });
   box.addEventListener('focusout', (e) => { if (e.relatedTarget && !box.contains(e.relatedTarget)) box.open = false; });
-  document.addEventListener('click', (e) => { if (!box.contains(e.target)) box.open = false; });
+  document.addEventListener('click', (e) => { if (!box.contains(e.target) || e.target === box) box.open = false; }); // on a phone, box itself is the dimmed page behind the sheet
+}
+
+// On a phone: put the keyboard away and bring the results up. On a laptop they are already in view.
+function showResults() {
+  if (matchMedia('(pointer: coarse), (max-width: 820px)').matches) { $('q').blur(); $('results').scrollIntoView(); }
+  else { $('q').focus({ preventScroll: true }); scrollTo({ top: 0 }); }
 }
 
 async function copy(button) {
@@ -172,19 +178,21 @@ async function copy(button) {
   try { await navigator.clipboard.writeText(button.dataset.copy); } catch { text = 'Couldn’t copy. Select the number instead'; }
   button.textContent = text;
   $('announce').textContent = text;
-  setTimeout(() => { button.textContent = 'Copy company number'; }, 2000);
+  setTimeout(() => { button.textContent = 'Copy number'; }, 2000);
 }
 
-$('output').addEventListener('click', (e) => {
+document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.dataset.copy) copy(b);
-  else if (b.dataset.search) { $('q').value = b.dataset.search; redraw(); $('q').focus({ preventScroll: true }); scrollTo({ top: 0 }); }
-  else if ('clear' in b.dataset) {
-    for (const f of Object.values(filters)) f.picked.clear();
-    document.querySelectorAll('.filter input').forEach((i) => { i.checked = false; });
-    drawFilterLabels(); redraw(); $('q').focus({ preventScroll: true });
-  } else if ('more' in b.dataset) {
+  const { copy: number, search: name, clear } = b.dataset;
+  if (number) copy(b);
+  else if (name && index) { $('q').value = name; redraw(); showResults(); }
+  else if (clear) {
+    for (const [key, f] of Object.entries(filters)) if (clear === key || clear === 'all') f.picked.clear();
+    redraw();
+    if (clear === 'all') $('bar').querySelector('summary').focus({ preventScroll: true }); // this button has just gone
+  } else if ('close' in b.dataset) { const box = b.closest('details'); box.open = false; box.querySelector('summary').focus({ preventScroll: true }); }
+  else if ('more' in b.dataset) {
     const seen = document.querySelectorAll('.row').length;
     limit = seen + PAGE; draw();
     document.querySelectorAll('.row > summary')[seen]?.focus({ preventScroll: true });
@@ -192,7 +200,7 @@ $('output').addEventListener('click', (e) => {
 });
 $('q').addEventListener('input', () => { if (index) redraw(); });
 $('clear-q').addEventListener('click', () => { $('q').value = ''; if (index) redraw(); $('q').focus(); });
-$('form').addEventListener('submit', (e) => { e.preventDefault(); if (matchMedia('(pointer: coarse)').matches) $('q').blur(); }); // hides the phone keyboard
+$('form').addEventListener('submit', (e) => { e.preventDefault(); showResults(); });
 
 // Each thing that can go wrong gets its own message, so a mistake in the CSV is never blamed on the internet.
 async function start() {
@@ -210,6 +218,7 @@ async function start() {
   index = buildIndex(list);
   setUpFilter('state', index.states);
   setUpFilter('status', index.statuses);
+  $('bar').hidden = false;
   draw();
 }
 start();

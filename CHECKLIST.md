@@ -2,7 +2,7 @@
 
 A box is ticked only after it was checked. "How it was checked" says how. Updated after every step.
 
-Last updated: 28 December 2026, after step 2 and the "xxxxx" fix.
+Last updated: 28 December 2026, after step 3, the FileSure look.
 
 ## What FileSure asked for
 
@@ -16,7 +16,7 @@ Last updated: 28 December 2026, after step 2 and the "xxxxx" fix.
 - [x] Tells near-twins apart. *Same names are grouped, differences are in bold. Tests, and the real page.*
 - [x] Copes with empty, wrong and very long searches. *Tests, and the real page.*
 - [x] Works on phone and laptop. *Checked at 320, 375, 768 and 1280 px in Chrome only, not on a real phone.*
-- [ ] Looks ready for filesure.in. *Step 3.*
+- [ ] Looks ready for filesure.in. *Step 3 is built, but the logo is still a blurry stand-in.*
 
 ## What Supreet asked for
 
@@ -26,7 +26,7 @@ Last updated: 28 December 2026, after step 2 and the "xxxxx" fix.
 - [x] Best match first, and "Formerly ..." when it matched an old name. *Tests, and the real page.*
 - [x] Filter by state and status, together with the search. *Tests, and the real page.*
 - [x] Each result shows number, state, status, year, capital and old name. *Real page.*
-- [x] Empty search shows examples to click. *Real page.*
+- [x] Empty search shows all 600 companies, 25 at a time, with "Try" buttons above. *Real page.*
 - [x] No match suggests close names and offers to clear filters. *Real page.*
 - [x] Usable with only a keyboard. *Checked in the first build. Check again in step 8.*
 - [x] All 20 agreed searches pass. *`node test.js searches`*
@@ -54,9 +54,21 @@ The AI had chosen a plain "no match" to be safe. Supreet disagreed: people shoul
 - [x] A broken CSV says what is wrong and doesn't blame the internet. *Tested with an extra comma, a missing file, the wrong file and no internet.*
 - [x] Status filter reads the statuses from the CSV. *Tested by adding a new status, "Dormant".*
 
+### Step 3: FileSure look
+Mockups were approved by Supreet first, with four changes. Checked in Chrome with 31 searches at each of 320, 375, 768, 1000 and 1280 px.
+- [ ] Their sharp logo. *`logo-dark.png` was not in the folder. `assets/logo.png` is a small, blurry crop from Supreet's screenshot until the real file is there.*
+- [x] Their purple, Geist font and plus-sign background near the top only. *Compared with Supreet's screenshots.*
+- [x] Shorter top on a laptop (Supreet's change). *5 full companies visible at 1280 x 800, up from about 2 in the mockup.*
+- [x] On a phone, Search closes the keyboard and brings up the results (Supreet's change). *Search button, Enter and "Try" buttons, with a phone-sized Chrome. Not on a real phone.*
+- [x] The search box doesn't move while typing (Supreet's change). *Measured after every letter of 4 searches.*
+- [x] Each status has one colour everywhere, and bold shows what differs (Supreet's change). *Colours measured on more than 800 rows.*
+- [x] New heading, and "Company search" beside the logo with a thin line (Supreet's changes). *Real page.*
+- [x] Counts in the filters follow the search and the other filter. *Compared with counts taken straight from the CSV.*
+- [x] Every message and filter, on phone and laptop. *Real page.*
+
 ### Still to do
 - [x] Step 2: this checklist
-- [ ] Step 3: FileSure look: their logo, purple, Geist font, plus-sign background near the top only, big search box with a Search button, "Try" buttons, white table, counts in the filters. Plan first.
+- [ ] Step 3: FileSure look. *Built. Only the sharp logo is missing, see below.*
 - [ ] Step 4: clear for first-time visitors: say it is 600 made-up companies, numbered dots with "Why it matters"
 - [ ] Step 5: compare 2 or 3 companies side by side
 - [ ] Step 6: warning when an old name is now another company's name
@@ -86,6 +98,10 @@ The AI had chosen a plain "no match" to be safe. Supreet disagreed: people shoul
 | Picking a filter without typing, or searching a number, crashed the page. The new messages caused it, and the search tests still passed | AI, in the real page | Fixed, with a new test |
 | "xxxxx" showed all 600 companies, because double letters count as one and "x" is close to everything. It was there from the first version | AI, trying odd searches in the real page | The sound of a word must be long enough to guess from. Shown to Supreet first, then fixed |
 | 3 of the new tests expected the wrong thing | AI, running them | Tests corrected, the search was right |
+| The State list ran off the bottom of a short laptop screen and hid its "Show" button | AI, comparing with Supreet's screenshots | Two columns on a laptop |
+| Filter buttons were cut off beside a long count on a phone, and the "Copy" button wrapped onto two lines | AI, in the real page | The count can drop below, and the button says "Copy number" |
+| Active was green in some places and grey in others | **Supreet**, looking at the mockups | One colour for each status |
+| The top was so tall that only about 2 companies showed on a laptop | **Supreet**, looking at the mockups | Shorter top |
 | The "?" dropped onto its own line on a phone | AI, in a screenshot | It stays with the name |
 
 ## Wrong guesses found while planning "Did you mean"

@@ -4,43 +4,65 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Company search | FileSure take-home project</title>
-  <meta name="description" content="Find a company by name, old name or company number, even with a spelling mistake.">
+  <meta name="description" content="Find a company by name, old name or company number, even with a typo.">
   <link rel="icon" href="data:,">
+  <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <header class="top"><div class="wrap"><strong>FileSure</strong><span>Company search</span></div></header>
+  <header class="top"><div class="wrap">
+    <img src="assets/logo.png" alt="FileSure" height="26">
+    <span class="here">Company search</span>
+    <span class="tag">Take-home project</span>
+  </div></header>
 
-  <main class="wrap">
-    <h1>Find a company</h1>
-    <p class="intro">Search by name, old name or company number. Small spelling mistakes are fine.</p>
+  <section class="hero"><div class="wrap">
+    <h1>Find the right company, <em>even with a typo.</em></h1>
+    <p>Search 600 made-up companies by name, old name or company number.</p>
 
-    <form id="form" role="search">
-      <div class="field">
-        <label for="q">Company name or number</label>
-        <div class="box">
-          <input id="q" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" autofocus>
-          <button type="button" id="clear-q" hidden>Clear</button>
-        </div>
-      </div>
-      <div class="field">
-        <span class="label" id="state-label">State</span>
-        <details class="filter" id="state-filter">
-          <summary aria-labelledby="state-label state-value"><span id="state-value">All states</span></summary>
-          <fieldset><legend class="sr">State</legend></fieldset>
-        </details>
-      </div>
-      <div class="field">
-        <span class="label" id="status-label">Status</span>
-        <details class="filter" id="status-filter">
-          <summary aria-labelledby="status-label status-value"><span id="status-value">All statuses</span></summary>
-          <fieldset><legend class="sr">Status</legend></fieldset>
-        </details>
+    <form id="form" class="search" role="search">
+      <label for="q">Company name or number</label>
+      <div>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="m14 14 4.5 4.5"/></svg>
+        <input id="q" type="search" placeholder="e.g. manthan logistics" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" autofocus>
+        <button type="button" id="clear-q" hidden>Clear</button>
+        <button class="go">Search</button>
       </div>
     </form>
 
-    <section id="output" aria-label="Results"><p class="count">Loading companies…</p></section>
+    <div class="try" id="try">
+      <span>Try</span>
+      <button type="button" class="chip" data-search="vasundhara chemicals">Spelling mistake: <b>vasundhara chemicals</b></button>
+      <button type="button" class="chip" data-search="harbourly infra">Old name: <b>harbourly infra</b></button>
+      <button type="button" class="chip" data-search="manthan logistics">Same name: <b>manthan logistics</b></button>
+      <button type="button" class="chip" data-search="113974">Last 6 digits: <b>113974</b></button>
+    </div>
+  </div></section>
+
+  <main class="wrap" id="results" aria-label="Results">
+    <div id="note"></div>
+
+    <div class="bar" id="bar" hidden>
+      <details class="filter" id="state-filter">
+        <summary><span>State</span></summary>
+        <div class="panel">
+          <fieldset><legend>State</legend></fieldset>
+          <div class="foot"><button type="button" class="plain" data-clear="state">Clear</button><button type="button" class="show" data-close></button></div>
+        </div>
+      </details>
+      <details class="filter" id="status-filter">
+        <summary><span>Status</span></summary>
+        <div class="panel">
+          <fieldset><legend>Status</legend></fieldset>
+          <div class="foot"><button type="button" class="plain" data-clear="status">Clear</button><button type="button" class="show" data-close></button></div>
+        </div>
+      </details>
+      <button type="button" class="link" id="clear-filters" data-clear="all" hidden>Clear filters</button>
+      <h2 id="count"></h2>
+    </div>
+
+    <div id="output"><p>Loading companies…</p></div>
     <p id="announce" class="sr" role="status"></p>
   </main>
 
