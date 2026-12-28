@@ -2,14 +2,14 @@
 
 A box is ticked only after it was checked. "How it was checked" says how. Updated after every step.
 
-Last updated: 28 December 2026, after step 8, testing everything again.
+Last updated: 28 December 2026, after publishing the code and the page.
 
 ## What FileSure asked for
 
-- [ ] Live link that opens without signing in. *Waiting for Supreet's OK to publish.*
-- [ ] Public GitHub repo. *Saved in local git only. Nothing is pushed.*
+- [x] Live link that opens without signing in: https://supreeetkaur.github.io/company-search/ *Opened in a fresh Chrome with no sign-ins, at laptop and phone size.*
+- [x] Public GitHub repo: https://github.com/supreeetkaur/company-search *Opens signed out.*
 - [x] Clear README. *Its commands were run. Read it once more before publishing.*
-- [ ] Full, unedited AI chats as Markdown in `ai-chats`. *Folder is empty. To be exported at the end, then read by Supreet for anything private.*
+- [ ] Full, unedited AI chats as Markdown in `ai-chats`. *Not added yet. Supreet is reading them first. An email address and a list of Desktop files are replaced with "[removed: private]".*
 - [ ] Video of about 5 minutes. *Supreet records it.*
 - [ ] Submitted before Wednesday 30 December 2026, 11:59 pm India time.
 - [x] Finds companies by misspelt name, old name and number. *Tests, and the real page.*
@@ -94,7 +94,7 @@ Checked at 320, 375 and 1440 px in Chrome.
 - [x] The web address remembers the search and filters. *15 searches and filter mixes opened again from their link on laptop and phone, and the results were identical.*
 - [x] Odd links still work: unknown states, broken characters, very long text. *Real page.*
 - [x] Reload keeps the search, and typing doesn't fill up the Back button. *Real page.*
-- [ ] Opening a link on the live website. *Can only be checked after publishing.*
+- [x] Opening a link on the live website. *The same link checks, run on the live page at laptop and phone size.*
 
 ### Step 8: test everything again
 - [x] All tests pass on a fresh copy of the project. *41 search tests, 2 name sweeps, 10,781 typos.*
