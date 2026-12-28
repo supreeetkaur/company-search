@@ -47,9 +47,9 @@ The AI had chosen a plain "no match" to be safe. Supreet disagreed: people shoul
 - [x] A few possible names are shown as options to click. *Tests, and the real page.*
 - [x] Exact matches come first and never show a message. *Tested on all 600 names and every first word with every trade.*
 - [x] Nothing close shows no companies. *Tests: google, asdfgh, tata steel, and every letter repeated, such as xxxxx, aaaa and zzzzzzzz.*
-- [x] City list, with "This list has states, not cities" (suggested by Claude in a separate chat, where Supreet was planning the prompts). *Tested for every city, and no city is a word in a company name.*
+- [x] City list, with "This list has states, not cities" (suggested by Claude in Supreet's other chat, where Supreet was planning the prompts). *Tested for every city, and no city is a word in a company name.*
 - [x] A typed state with none shows other states and says so. *Tests, and the real page.*
-- [x] A state picked in the filter is respected, with a button to clear it (Supreet's rule). *Tests, and the real page.*
+- [x] A state picked in the filter is respected, with a button to clear it (suggested by Claude in Supreet's other chat). *Tests, and the real page.*
 
 ### Two fixes
 - [x] A broken CSV says what is wrong and doesn't blame the internet. *Tested with an extra comma, a missing file, the wrong file and no internet.*
@@ -59,11 +59,12 @@ The AI had chosen a plain "no match" to be safe. Supreet disagreed: people shoul
 Mockups were approved by Supreet first, with four changes. Checked in Chrome with 31 searches at each of 320, 375, 768, 1000 and 1280 px.
 - [ ] Their sharp logo. *`logo-dark.png` was not in the folder, checked again in step 8. `assets/logo.png` is a small, blurry crop from Supreet's screenshot until the real file is there.*
 - [x] Their purple, Geist font and plus-sign background near the top only. *Compared with Supreet's screenshots.*
-- [x] Shorter top on a laptop (Supreet's change). *5 full companies visible at 1280 x 800, up from about 2 in the mockup. After adding space above the heading (Supreet's change), 10 searches were measured and at least 4 show, even at 1440 x 721.*
-- [x] On a phone, Search closes the keyboard and brings up the results (Supreet's change). *Search button, Enter and "Try" buttons, with a phone-sized Chrome. Not on a real phone.*
-- [x] The search box doesn't move while typing (Supreet's change). *Measured after every letter of 4 searches.*
-- [x] Each status has one colour everywhere, and bold shows what differs (Supreet's change). *Colours measured on more than 800 rows.*
-- [x] New heading, and "Company search" beside the logo with a thin line (Supreet's changes). *Real page.*
+- [x] Shorter top on a laptop (suggested by Claude in Supreet's other chat). *5 full companies visible at 1280 x 800, up from about 2 in the mockup. After adding space above the heading (suggested by Claude in Supreet's other chat), 10 searches were measured and at least 4 show, even at 1440 x 721.*
+- [x] On a phone, Search closes the keyboard and brings up the results (suggested by Claude in Supreet's other chat). *Search button, Enter and "Try" buttons, with a phone-sized Chrome. Not on a real phone.*
+- [x] The search box doesn't move while typing (suggested by Claude in Supreet's other chat). *Measured after every letter of 4 searches.*
+- [x] Each status has one colour everywhere, and bold shows what differs (suggested by Claude in Supreet's other chat). *Colours measured on more than 800 rows.*
+- [x] New heading (suggested by Claude in Supreet's other chat). *Real page.*
+- [x] "Company search" beside the logo with a thin line (Supreet's change). *Real page.*
 - [x] Counts in the filters follow the search and the other filter. *Compared with counts taken straight from the CSV.*
 - [x] Every message and filter, on phone and laptop. *Real page.*
 
@@ -143,15 +144,15 @@ Checked at 320, 375 and 1440 px in Chrome.
 | "Amalgamated" spilled out of its box when comparing 3 companies on a phone | AI, in a screenshot | Smaller text, and no dot beside it there |
 | The State list ran off the bottom of a short laptop screen and hid its "Show" button | AI, comparing with Supreet's screenshots | Two columns on a laptop |
 | Filter buttons were cut off beside a long count on a phone, and the "Copy" button wrapped onto two lines | AI, in the real page | The count can drop below, and the button says "Copy number" |
-| Active was green in some places and grey in others | **Supreet**, looking at the mockups | One colour for each status |
-| The top was so tall that only about 2 companies showed on a laptop | **Supreet**, looking at the mockups | Shorter top |
+| Active was green in some places and grey in others | Claude, in Supreet's other chat | One colour for each status |
+| The top was so tall that only about 2 companies showed on a laptop | Claude, in Supreet's other chat | Shorter top |
 | The "?" dropped onto its own line on a phone | AI, in a screenshot | It stays with the name |
 
 ## Wrong guesses found while planning "Did you mean"
 
 | Typed | Wrong guess | What we did |
 |---|---|---|
-| Chennai | Chemicals or Chandika | Found by the AI. The city list, suggested by Claude in a separate chat, solves it |
+| Chennai | Chemicals or Chandika | Found by the AI. The city list, suggested by Claude in Supreet's other chat, solves it |
 | Mahindra | Sahyadriya | Only happened when 3 wrong letters were allowed, so we rejected that rule |
 | Chandigarh | Chandika | Same rejected rule. It is also in the city list |
 | Nalco | Falconry | **Still happens**, shown as "Did you mean Falconry?" |
