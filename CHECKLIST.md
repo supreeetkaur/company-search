@@ -2,7 +2,7 @@
 
 A box is ticked only after it was checked. "How it was checked" says how. Updated after every step.
 
-Last updated: 28 December 2026, after step 7, the shareable link.
+Last updated: 28 December 2026, after step 8, testing everything again.
 
 ## What FileSure asked for
 
@@ -15,7 +15,7 @@ Last updated: 28 December 2026, after step 7, the shareable link.
 - [x] Finds companies by misspelt name, old name and number. *Tests, and the real page.*
 - [x] Tells near-twins apart. *Same names are grouped, differences are in bold. Tests, and the real page.*
 - [x] Copes with empty, wrong and very long searches. *Tests, and the real page.*
-- [x] Works on phone and laptop. *Checked at 320, 375, 768 and 1280 px in Chrome only, not on a real phone.*
+- [x] Works on phone and laptop. *Checked from 320 to 1920 px, sideways and at 200% zoom in Chrome, and at 320, 375 and 1280 px in Safari's engine. Not on a real phone.*
 - [ ] Looks ready for filesure.in. *Step 3 is built, but the logo is still a blurry stand-in.*
 
 ## What Supreet asked for
@@ -28,9 +28,10 @@ Last updated: 28 December 2026, after step 7, the shareable link.
 - [x] Each result shows number, state, status, year, capital and old name. *Real page.*
 - [x] Empty search shows all 600 companies, 25 at a time, with "Try" buttons above. *Real page.*
 - [x] No match suggests close names and offers to clear filters. *Real page.*
-- [x] Usable with only a keyboard. *Checked in the first build. Check again in step 8.*
+- [x] Usable with only a keyboard. *Checked again in step 8, with the guide and compare.*
 - [x] All 20 agreed searches pass. *`node test.js searches`*
-- [ ] Safari, Firefox, a real phone and a screen reader. *Not tested.*
+- [x] Safari. *Its engine (WebKit, macOS 26.2) gave the same results as Chrome for 18 searches, and the guide, compare, filters and link worked. Tested with animations off, not in the Safari app itself.*
+- [ ] Firefox, a real phone and a screen reader. *Not tested.*
 
 ### Step 1: save and explain
 - [x] Local git commit to go back to. *Commit `6c80755`.*
@@ -56,7 +57,7 @@ The AI had chosen a plain "no match" to be safe. Supreet disagreed: people shoul
 
 ### Step 3: FileSure look
 Mockups were approved by Supreet first, with four changes. Checked in Chrome with 31 searches at each of 320, 375, 768, 1000 and 1280 px.
-- [ ] Their sharp logo. *`logo-dark.png` was not in the folder, checked again in step 7. `assets/logo.png` is a small, blurry crop from Supreet's screenshot until the real file is there.*
+- [ ] Their sharp logo. *`logo-dark.png` was not in the folder, checked again in step 8. `assets/logo.png` is a small, blurry crop from Supreet's screenshot until the real file is there.*
 - [x] Their purple, Geist font and plus-sign background near the top only. *Compared with Supreet's screenshots.*
 - [x] Shorter top on a laptop (Supreet's change). *5 full companies visible at 1280 x 800, up from about 2 in the mockup. After adding space above the heading (Supreet's change), 10 searches were measured and at least 4 show, even at 1440 x 721.*
 - [x] On a phone, Search closes the keyboard and brings up the results (Supreet's change). *Search button, Enter and "Try" buttons, with a phone-sized Chrome. Not on a real phone.*
@@ -94,6 +95,16 @@ Checked at 320, 375 and 1440 px in Chrome.
 - [x] Reload keeps the search, and typing doesn't fill up the Back button. *Real page.*
 - [ ] Opening a link on the live website. *Can only be checked after publishing.*
 
+### Step 8: test everything again
+- [x] All tests pass on a fresh copy of the project. *41 search tests, 2 name sweeps, 10,781 typos.*
+- [x] Empty, wrong and very long searches. *31 searches at 8 screen sizes, no layout problems.*
+- [x] Harder mistakes, on all 600 companies. *Always found: a mistake in every word, two in the first word, missing or extra spaces, swapped words, a wrong last digit.*
+- [x] Every text is readable against its background, and every control has a name. *Measured in 8 states of the page.*
+- [x] Slow internet. *At 50 KB a second the page shows after about 2 seconds and the companies after about 4.*
+- [x] Nothing private in the files. *Searched for email addresses, keys and folder names.*
+- [x] Before and after screenshots, laptop and phone.
+- [ ] One unexplained miss. *In 2 of about 65 automatic phone runs, one tick right after opening another row didn't register. It didn't happen in about 300 recorded taps. Probably the tap landed while the list was still moving. Try it on a real phone.*
+
 ### Still to do
 - [x] Step 2: this checklist
 - [ ] Step 3: FileSure look. *Built. Only the sharp logo is missing, see below.*
@@ -101,7 +112,7 @@ Checked at 320, 375 and 1440 px in Chrome.
 - [x] Step 5: compare 2 or 3 companies side by side, see above
 - [x] Step 6: warning when an old name is now another company's name, see above
 - [x] Step 7: a link that remembers the search and filters, see above
-- [ ] Step 8: test everything again, before and after screenshots
+- [x] Step 8: test everything again, see above
 
 ### Always
 - [x] Nothing published or pushed without Supreet's OK

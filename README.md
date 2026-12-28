@@ -77,8 +77,13 @@ Everything runs in the visitor's browser. There is no server, database or framew
 ## Known limits
 
 - It loads the whole list, which is right for 600 companies and wrong for millions. A full register needs a search server.
-- Three or more wrong letters are mostly not matched, unless only vowels are missing.
+- Three mistakes in one word are found only about 3 times in 10. In fewer than 1 in 100 such searches, only a different company is shown. One or two mistakes in the first word were always found.
+- One search finds one company name. "manthan, girnar" finds nothing.
+- A status typed in the box, such as "manthan active", is not used as a filter. The page says it left the word out.
 - A real name can look like a typo. "Nalco" asks "Did you mean Falconry?"
 - The city list is short and spelled exactly. "Chenai" is treated as an unknown word. Agra is left out because it is one letter from "Agro".
 - Names must be typed in English letters.
+- With three companies compared on a phone, the company number runs over three lines.
+- The old-name warning is in the results, not in the comparison. Ticked companies are not in the shared link and are cleared by a reload.
+- Tested in Chrome and in Safari's engine on a Mac. Not tested in Firefox, on a real phone or with a screen reader.
 - The CSV reader does not accept commas inside a company name. It stops with an error instead of showing wrong data.
