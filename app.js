@@ -45,14 +45,14 @@ function rowHtml({ company: c, matchedOld }, group) {
     const value = key === 'status' ? badge(c) : esc(get(c));
     return `<span class="fact ${key}${differs ? ' differs' : ''}"><span class="k">${label}</span> ${value}</span>`;
   };
-  const old = c.oldName && `<span class="old${matchedOld ? ' matched' : ''}">Formerly ${esc(c.oldName)}${matchedOld ? '<span class="why">Your search matched this old name</span>' : ''}</span>`;
+  const old = c.oldName && `<span class="old${matchedOld ? ' matched' : ''}">Formerly ${esc(c.oldName)}${matchedOld ? '<span class="why">Your search matched this old name</span>' : ''}${index.oldNameTaken.has(c) ? '<span class="taken">Careful: now another company’s name</span>' : ''}</span>`;
   const others = index.sameName.get(c.name) - 1;
   const twins = group.length === 1 && others ? `<span class="old">${plural(others, 'other company has', 'other companies have')} this exact name</span>` : '';
   const copyButton = `<button type="button" class="copy" data-copy="${esc(c.number)}">Copy number</button>`;
   const record = DETAILS.map(([label, get]) => `<div><dt>${label}</dt><dd>${get(c)}${label === 'Company number' ? copyButton : ''}</dd></div>`).join('');
   const pick = `<label class="pick"><input type="checkbox" data-pick="${esc(c.number)}" aria-label="Compare ${esc(c.name)}, ${esc(c.number)}"${picks.includes(c) ? ' checked' : ''}></label>`; // beside the row, not inside it, so ticking never opens the row
   return `<li>${pick}<details class="row"><summary>
-    <span class="who"><span class="name">${esc(c.name)}</span><span class="num">${esc(c.number)}</span>${old}${twins}</span>
+    <span class="who"><span class="name">${esc(c.name)}</span><span class="num">${esc(c.number)}</span>${twins}${old}</span>
     <span class="line">${fact('state', 'State')}${fact('status', 'Status')}</span>
     <span class="line">${fact('year', 'Incorporated')}${fact('capital', 'Capital')}</span>
   </summary><dl class="record">${record}</dl></details></li>`;

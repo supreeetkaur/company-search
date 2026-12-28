@@ -78,6 +78,9 @@ function splitName(name) {
   return { small, words, joined: words.join('') };
 }
 
+// The whole name written one way, so "Pvt Ltd" equals "Private Limited". "Limited" and "Private Limited" stay different.
+const fullName = (name) => tidy(name).split(' ').map((w) => SMALL[w] ?? w).join(' ');
+
 export function buildIndex(companies) {
   const words = new Set(), joined = new Set(), cores = new Map();
   const rows = companies.map((company) => {
@@ -98,9 +101,15 @@ export function buildIndex(companies) {
   const statuses = [...new Set(companies.map((c) => c.status))].sort();
   const sameName = new Map();
   for (const c of companies) sameName.set(c.name, (sameName.get(c.name) ?? 0) + 1);
+  // Companies whose old name is now another company's current name. Only used for the warning, never for searching.
+  const names = companies.map((c) => fullName(c.name));
+  const oldNameTaken = new Set(companies.filter((c, i) => {
+    const old = c.oldName && fullName(c.oldName);
+    return old && names.some((name, j) => j !== i && name === old);
+  }));
   const sounds = new Map([...words, ...joined].map((w) => [w, sound(w)]));
   const bare = new Map([...words].map((w) => [w, consonants(w)]));
-  return { rows, words, joined, sounds, bare, cores: [...cores.values()], states, statuses, sameName };
+  return { rows, words, joined, sounds, bare, cores: [...cores.values()], states, statuses, sameName, oldNameTaken };
 }
 
 // Which words in the list could this typed word mean? Typos are only tried when nothing fits properly.

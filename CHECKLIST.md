@@ -2,7 +2,7 @@
 
 A box is ticked only after it was checked. "How it was checked" says how. Updated after every step.
 
-Last updated: 28 December 2026, after steps 4 and 5, the guide and compare.
+Last updated: 28 December 2026, after step 6, the old-name warning.
 
 ## What FileSure asked for
 
@@ -56,7 +56,7 @@ The AI had chosen a plain "no match" to be safe. Supreet disagreed: people shoul
 
 ### Step 3: FileSure look
 Mockups were approved by Supreet first, with four changes. Checked in Chrome with 31 searches at each of 320, 375, 768, 1000 and 1280 px.
-- [ ] Their sharp logo. *`logo-dark.png` was not in the folder, checked again after step 5. `assets/logo.png` is a small, blurry crop from Supreet's screenshot until the real file is there.*
+- [ ] Their sharp logo. *`logo-dark.png` was not in the folder, checked again in step 6. `assets/logo.png` is a small, blurry crop from Supreet's screenshot until the real file is there.*
 - [x] Their purple, Geist font and plus-sign background near the top only. *Compared with Supreet's screenshots.*
 - [x] Shorter top on a laptop (Supreet's change). *5 full companies visible at 1280 x 800, up from about 2 in the mockup. After adding space above the heading (Supreet's change), 10 searches were measured and at least 4 show, even at 1440 x 721.*
 - [x] On a phone, Search closes the keyboard and brings up the results (Supreet's change). *Search button, Enter and "Try" buttons, with a phone-sized Chrome. Not on a real phone.*
@@ -83,12 +83,17 @@ Checked at 320, 375 and 1440 px in Chrome.
 - [x] Picks stay when the search or filters change. *Real page.*
 - [x] Guide and compare work with only a keyboard. *Tab, Space, Enter and Escape in the real page.*
 
+### Step 6: old-name warning
+- [x] One line, "Careful: now another company's name", under the old name. *Real page at 320, 375 and 1440 px, always on one line.*
+- [x] Only where the old name really is another company's current name: 53 of 90. *All 600 rows on the page compared with a separate count from the CSV, and a new test.*
+- [x] Search results and speed are unchanged. *All tests, and timed against the version before.*
+
 ### Still to do
 - [x] Step 2: this checklist
 - [ ] Step 3: FileSure look. *Built. Only the sharp logo is missing, see below.*
 - [x] Step 4: clear for first-time visitors, see above
 - [x] Step 5: compare 2 or 3 companies side by side, see above
-- [ ] Step 6: warning when an old name is now another company's name
+- [x] Step 6: warning when an old name is now another company's name, see above
 - [ ] Step 7: a link that remembers the search and filters
 - [ ] Step 8: test everything again, before and after screenshots
 
@@ -115,6 +120,7 @@ Checked at 320, 375 and 1440 px in Chrome.
 | Picking a filter without typing, or searching a number, crashed the page. The new messages caused it, and the search tests still passed | AI, in the real page | Fixed, with a new test |
 | "xxxxx" showed all 600 companies, because double letters count as one and "x" is close to everything. It was there from the first version | AI, trying odd searches in the real page | The sound of a word must be long enough to guess from. Shown to Supreet first, then fixed |
 | 3 of the new tests expected the wrong thing | AI, running them | Tests corrected, the search was right |
+| The new warning line pushed one search back to 3 visible companies on a short laptop | AI, measuring after the change | Tighter spacing on short screens |
 | Enter on a tick box opened the comparison and the same key press closed it again | AI, keyboard check in the real page | The key press is used only once |
 | The compare bar covered the last few pixels of the page on a phone | AI, in the real page | More space at the bottom |
 | "Amalgamated" spilled out of its box when comparing 3 companies on a phone | AI, in a screenshot | Smaller text, and no dot beside it there |

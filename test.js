@@ -216,6 +216,17 @@ test('a corrected spelling is marked as a guess, a proper match is not', () => {
   assert.deepEqual(find('<script>alert</script>').unknown, ['script', 'alert']);
 });
 test('letter-mistake counter', () => { assert.equal(mistakes('argo', 'agro').whole, 1); assert.equal(mistakes('abc', 'abc').whole, 0); });
+test('old-name warning only where the old name is another company’s current name', () => {
+  const warned = (list) => [...buildIndex(list).oldNameTaken].map((c) => c.number);
+  const real = warned(companies);
+  assert.equal(real.length, 53); // counted from the CSV separately
+  assert.ok(real.includes('U16488TG1997PTC100685')); // Harbourly Electricals Private Limited, now someone else
+  assert.ok(real.includes('U79530TN2001PTC112330')); // written "Parvatiya Agro Pvt Ltd"
+  const co = (number, name, oldName) => ({ number, name, oldName, state: 'Delhi', incorporated: '2000-01-01', status: 'Active', capital: 100000 });
+  assert.deepEqual(warned([co('1', 'New Private Limited', 'Old Pvt Ltd'), co('2', 'Old Limited', '')]), []); // Limited is a different company
+  assert.deepEqual(warned([co('1', 'Same Private Limited', 'Same Pvt Ltd')]), []); // its own name, not another company's
+  assert.deepEqual(warned([co('1', 'New Private Limited', 'Old Pvt Ltd'), co('2', 'Old Private Limited', '')]), ['1']);
+});
 test('same names are grouped together', () => assert.equal(groupByName(find('manthan logistics').results)[0].length, 5));
 
 test('fast enough to run on every key press', () => {
