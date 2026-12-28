@@ -2,6 +2,8 @@
 
 A search page over 600 made-up Indian companies that finds the right one even when the name is typed wrong. Built as a take-home project for FileSure. It is not an official FileSure page.
 
+**Live page:** https://supreeetkaur.github.io/company-search/
+
 ## What it does
 
 - Finds a company by current name, old name or company number, in full or in part.
@@ -73,6 +75,12 @@ Everything runs in the visitor's browser. There is no server, database or framew
 | Keep ticked companies when the search changes | Clearing them | People compare companies from different searches. The bar at the bottom always shows how many are picked, and nothing is saved after the page is closed. |
 | The browser's own pop-up and dialog | Writing our own | Escape, tapping outside and keyboard focus are already handled. |
 | Same-name companies in one group | A plain ranked list | 308 of the 600 share their exact name with another company. |
+
+## AI chats
+
+This was built with Claude Code. The chats will be added to `ai-chats` as Markdown before the deadline, after I have read them for anything private.
+
+They are unedited, except that my email address and a list of the files on my Desktop are replaced with "[removed: private]". Pictures are marked but not included, and Claude's private thinking and the app's own setup text are left out.
 
 ## Known limits
 
