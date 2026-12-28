@@ -148,8 +148,23 @@ function draw() {
   drawFilter('state', applyFilters(all, new Set(), filters.status.picked), results.length);
   drawFilter('status', applyFilters(all, filters.state.picked, new Set()), results.length);
   clearTimeout(announceTimer); // screen readers hear the result once typing pauses
-  announceTimer = setTimeout(() => { $('announce').innerHTML = say; }, 500);
+  announceTimer = setTimeout(() => { $('announce').innerHTML = say; writeLink(a.kind === 'long' ? '' : typed); }, 500);
 }
+
+// The web address holds the search and filters, such as ?q=manthan&state=Kerala, so copying it shares them.
+// Written once typing pauses, because browsers limit how often the address may change.
+function writeLink(typed) {
+  const link = new URLSearchParams(typed && { q: typed });
+  for (const [key, f] of Object.entries(filters)) for (const value of f.picked) link.append(key, value);
+  history.replaceState(null, '', `${location.pathname}${`${link}` && `?${link}`}`);
+}
+function readLink() {
+  const link = new URLSearchParams(location.search);
+  $('q').value ||= link.get('q') ?? ''; // unless something was typed while the list was loading
+  for (const value of link.getAll('state')) if (index.states.includes(value)) filters.state.picked.add(value);
+  for (const value of link.getAll('status')) if (index.statuses.includes(value)) filters.status.picked.add(value);
+}
+
 const redraw = () => { limit = PAGE; draw(); };
 
 // The count beside each option is how many you would get by ticking only that one, with what is typed and the other filter.
@@ -269,6 +284,7 @@ async function start() {
   setUpFilter('state', index.states);
   setUpFilter('status', index.statuses);
   $('bar').hidden = false;
+  readLink();
   draw();
 }
 start();

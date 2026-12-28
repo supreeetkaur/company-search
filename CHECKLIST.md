@@ -2,7 +2,7 @@
 
 A box is ticked only after it was checked. "How it was checked" says how. Updated after every step.
 
-Last updated: 28 December 2026, after step 6, the old-name warning.
+Last updated: 28 December 2026, after step 7, the shareable link.
 
 ## What FileSure asked for
 
@@ -56,7 +56,7 @@ The AI had chosen a plain "no match" to be safe. Supreet disagreed: people shoul
 
 ### Step 3: FileSure look
 Mockups were approved by Supreet first, with four changes. Checked in Chrome with 31 searches at each of 320, 375, 768, 1000 and 1280 px.
-- [ ] Their sharp logo. *`logo-dark.png` was not in the folder, checked again in step 6. `assets/logo.png` is a small, blurry crop from Supreet's screenshot until the real file is there.*
+- [ ] Their sharp logo. *`logo-dark.png` was not in the folder, checked again in step 7. `assets/logo.png` is a small, blurry crop from Supreet's screenshot until the real file is there.*
 - [x] Their purple, Geist font and plus-sign background near the top only. *Compared with Supreet's screenshots.*
 - [x] Shorter top on a laptop (Supreet's change). *5 full companies visible at 1280 x 800, up from about 2 in the mockup. After adding space above the heading (Supreet's change), 10 searches were measured and at least 4 show, even at 1440 x 721.*
 - [x] On a phone, Search closes the keyboard and brings up the results (Supreet's change). *Search button, Enter and "Try" buttons, with a phone-sized Chrome. Not on a real phone.*
@@ -88,13 +88,19 @@ Checked at 320, 375 and 1440 px in Chrome.
 - [x] Only where the old name really is another company's current name: 53 of 90. *All 600 rows on the page compared with a separate count from the CSV, and a new test.*
 - [x] Search results and speed are unchanged. *All tests, and timed against the version before.*
 
+### Step 7: shareable link
+- [x] The web address remembers the search and filters. *15 searches and filter mixes opened again from their link on laptop and phone, and the results were identical.*
+- [x] Odd links still work: unknown states, broken characters, very long text. *Real page.*
+- [x] Reload keeps the search, and typing doesn't fill up the Back button. *Real page.*
+- [ ] Opening a link on the live website. *Can only be checked after publishing.*
+
 ### Still to do
 - [x] Step 2: this checklist
 - [ ] Step 3: FileSure look. *Built. Only the sharp logo is missing, see below.*
 - [x] Step 4: clear for first-time visitors, see above
 - [x] Step 5: compare 2 or 3 companies side by side, see above
 - [x] Step 6: warning when an old name is now another company's name, see above
-- [ ] Step 7: a link that remembers the search and filters
+- [x] Step 7: a link that remembers the search and filters, see above
 - [ ] Step 8: test everything again, before and after screenshots
 
 ### Always
