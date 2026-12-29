@@ -9,7 +9,7 @@ Last updated: 29 December 2026, after the centred start page.
 - [x] Live link that opens without signing in: https://supreeetkaur.github.io/company-search/ *Opened in a fresh Chrome with no sign-ins, at laptop and phone size.*
 - [x] Public GitHub repo: https://github.com/supreeetkaur/company-search *Opens signed out.*
 - [x] Clear README. *Its commands were run. Read it once more before publishing.*
-- [ ] Full, unedited AI chats as Markdown in `ai-chats`. *Not added yet. Supreet is reading them first. An email address and a list of Desktop files are replaced with "[removed: private]".*
+- [ ] Full, unedited AI chats as Markdown in `ai-chats`. *The building chat is added, with an email address, a list of Desktop files and some folder names replaced with "[removed: private]". A separate planning chat has personal things in it and isn't included.*
 - [ ] Video of about 5 minutes. *Supreet records it.*
 - [ ] Submitted before Wednesday 30 December 2026, 11:59 pm India time.
 - [x] Finds companies by misspelt name, old name and number. *Tests, and the real page.*

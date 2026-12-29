@@ -83,9 +83,11 @@ Everything runs in the visitor's browser. There is no server, database or framew
 
 ## AI chats
 
-This was built with Claude Code. The chats will be added to `ai-chats` as Markdown before the deadline, after I have read them for anything private.
+This was built with Claude Code. The chat is in `ai-chats`: `company-search-chat.md` is the easy one to read, and `company-search-chat-full.md` also has every command and result.
 
-They are unedited, except that my email address and a list of the files on my Desktop are replaced with "[removed: private]". Pictures are marked but not included, and Claude's private thinking and the app's own setup text are left out.
+It is unedited, except that my email address, a list of the files on my Desktop and some folder names are replaced with "[removed: private]". Pictures are marked but not included, and Claude's private thinking and the app's own setup text are left out.
+
+I also planned some prompts and ideas in a separate Claude chat. It has personal things in it, so it isn't included.
 
 ## Known limits
 
