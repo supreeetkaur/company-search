@@ -10,7 +10,8 @@ A search page over 600 made-up Indian companies that finds the right one even wh
 - Copes with spelling mistakes, missing or extra spaces, capitals, word order, and Pvt / Private, Ltd / Limited, India / (India).
 - Lets you type the state in the box, such as `manthan logistics kerala`.
 - Starts with just the search box, examples and filters. Companies appear, 25 at a time, once you type or pick a state or status.
-- Filters by state and status, with a count beside each choice. Emptying the search box clears the filters too.
+- Filters by state and status, with a count beside each choice. Emptying the search box or clicking an example clears the filters too.
+- Says how the list is sorted, in one line above it.
 - Puts companies with the exact same name together and shows what differs in bold.
 - Lets you tick 2 or 3 companies and see them side by side, with every difference marked.
 - Keeps the search and filters in the web address, such as `?q=manthan&state=Kerala`, so copying the address shares them.
@@ -57,7 +58,7 @@ Everything runs in the visitor's browser. There is no server, database or framew
 2. **Company number?** Match all or part of it. If it is slightly wrong, say no company has it and show the closest.
 3. **Set aside** a state name, big cities, and small words like Pvt, Ltd and India. Small words only break ties. The list has no cities, so the page says when it left one out.
 4. **Every remaining word must match the same name**, exactly, in part, with 1 or 2 wrong letters, or typed without vowels (`chmcls`).
-5. **Rank**: exact, then partial, then typo. Current name before old name. Then Active first, then newest.
+5. **Rank**: exact, then partial, then typo. Current name before old name. Then Active first, then newest. Companies with the exact same name stay together. With only a filter picked, the list is A to Z.
 6. **Nothing found?** Show other states if the typed state has none. Then leave out words that are in no name, but only if the company's main name is still there. The page always says what it changed. A state picked in the filter is always respected.
 
 ## Decisions

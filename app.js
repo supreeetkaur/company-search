@@ -77,6 +77,15 @@ function listHtml(results) {
   return `<div class="list">${head}${html}</div>${left > 0 ? `<button type="button" class="more" data-more>Show more (${left} left)</button>` : ''}`;
 }
 
+// The line above the list. It describes the sorting in search.js, so change both together.
+function orderHtml(a, results) {
+  if (results.length < 2) return '';
+  if (a.kind === 'empty') return '<p class="order">Sorted by name, A to Z.</p>';
+  const names = groupByName(results).length;
+  const together = names > 1 && names < results.length ? ' Same names stay together.' : '';
+  return `<p class="order">Sorted: ${results[0].label ? 'closest name first, then active' : 'active first'}, then newest.${together}</p>`; // no label: only a number or a state was typed
+}
+
 const examplesHtml = `<h3>Try one of these</h3><div class="try">${$('try').innerHTML}</div>`;
 
 const nameButtons = (names, after = '') => names.map((n) => `<button type="button" class="link" data-search="${esc(n)}">${esc(n)}${after}</button>`);
@@ -107,7 +116,7 @@ function view(a, typed, all, results) {
     const note = lines.length ? `<div class="note"><small>Not an exact match</small><div>${lines.map((l) => `<p>${l}</p>`).join('')}</div></div>` : '';
     if (results.length) {
       const count = `${companies(results.length)}${a.state ? ` in ${a.state}` : ''}`;
-      return { say: [...lines, count].join(' ').replace(/<[^>]*>/g, ' '), note, count, html: listHtml(results) };
+      return { say: [...lines, count].join(' ').replace(/<[^>]*>/g, ' '), note, count, html: orderHtml(a, results) + listHtml(results) };
     }
     const none = a.kind === 'empty'
       ? message('No companies fit these filters', [`You picked: ${filterWords()}.`], clearButton)
@@ -255,7 +264,7 @@ document.addEventListener('click', (e) => {
   if (!b) return;
   const { copy: number, search: name, clear } = b.dataset;
   if (number) copy(b);
-  else if (name && index) { $('q').value = name; redraw(); showResults(); }
+  else if (name && index) { if (b.classList.contains('chip')) clearFilters(); $('q').value = name; redraw(); showResults(); }
   else if (clear) {
     clearFilters(clear);
     redraw();

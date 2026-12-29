@@ -112,6 +112,7 @@ main.start { min-height: 0; } /* nothing typed or picked */
 }
 
 /* Results */
+.order { margin: 0 0 6px 2px; font-size: 13px; line-height: 1.4; }
 .list { border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden; animation: fade .16s ease-out; }
 .head, .row > summary { display: grid; grid-template-columns: var(--cols); column-gap: 16px; align-items: center; padding-inline: 46px 18px; }
 .head { padding-block: 6px; background: var(--wash); font-size: 13px; font-weight: 600; }

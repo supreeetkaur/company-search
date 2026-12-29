@@ -110,6 +110,8 @@ Checked at 320, 375 and 1440 px in Chrome.
 - [x] No companies until someone types or picks a state or status. *Real typing and clicks in Chrome at 320, 375 and 1280 px, and in Safari's engine at 375 and 1280 px.*
 - [x] Emptying the box, with the Clear button or by deleting the text, clears the filters too. *Same checks.*
 - [x] Picking a state or status with an empty box still works, also from a shared link. *Same checks.*
+- [x] Clicking a "Try" example clears the filters too. "Did you mean" keeps them. *Same checks.*
+- [x] One line above the results says how they are sorted. *Compared with the real order in 240 searches. It also says when same names stay together, or that the list is A to Z or active first, because the plain rule isn't true there.*
 - [x] The guide still fits. *Dots 1 and 2 are there at the start. Dot 3 appears with the first group of same-name companies. Note 2 now says a name isn't needed.*
 - [x] Everything from before still works. *All search tests, and the page checks run again on laptop and phone size.*
 
