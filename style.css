@@ -33,7 +33,12 @@ summary::-webkit-details-marker { display: none; }
 .tag { margin-left: auto; padding: 3px 12px; border: 1px solid var(--line); border-radius: 99px; font-size: 13px; white-space: nowrap; }
 
 /* Heading and search box, on a soft glow with small plus signs that fade out behind the text */
-.hero { position: relative; isolation: isolate; padding-block: 32px 10px; overflow: hidden; text-align: center; }
+.hero { position: relative; isolation: isolate; padding-block: 32px 10px; text-align: center; }
+
+/* The start page: only the heading, box and examples, in the middle. Without .start they slide up and the results fade in. */
+.hero .wrap { --middle: 205px; position: relative; top: 0; transition: top .3s cubic-bezier(.2, .7, .2, 1); }
+.start .hero .wrap { top: max(0px, 50svh - var(--middle)); } /* --middle: how far down their centre is when they are at the top */
+.start main { display: none; }
 .hero::before, .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .hero::before { background: radial-gradient(420px 240px at 92% 25%, #fbe3d6aa, transparent 70%), radial-gradient(520px 280px at 78% 0, #ecd6f3aa, transparent 70%), radial-gradient(480px 300px at 6% 10%, #f0e2f6aa, transparent 70%); mask: linear-gradient(#000 55%, transparent); }
 .hero::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 11v18M11 20h18' stroke='%23a860b9' stroke-opacity='.8' stroke-width='1.5'/%3E%3C/svg%3E") center top; mask: radial-gradient(ellipse 52% 90% at 50% 45%, transparent 62%, #000 125%), linear-gradient(#000 55%, transparent); mask-composite: intersect; }
@@ -59,8 +64,7 @@ h1 em { color: var(--purple); font-style: normal; }
 .chip:hover { border-color: var(--purple); }
 
 /* What we changed to get these results */
-main { min-height: calc(100vh - 150px); padding-block: 4px 56px; } /* tall enough that the search box never moves when results get shorter */
-main.start { min-height: 0; } /* nothing typed or picked */
+main { min-height: calc(100vh - 150px); padding-block: 4px 56px; animation: fade .2s .1s ease-out backwards; } /* tall enough that the search box never moves when results get shorter */
 .note { display: flex; align-items: baseline; gap: 4px 16px; margin-bottom: 8px; padding: 7px 18px; border: 1px solid #e6cdec; border-radius: 12px; background: var(--tint); overflow-wrap: anywhere; animation: fade .16s ease-out; }
 .note small { flex: none; color: var(--deep); font-size: 13px; font-weight: 600; }
 .note p { color: var(--ink); }
@@ -235,6 +239,7 @@ footer { position: sticky; top: 100vh; /* sits at the bottom of the screen when 
   .here { padding-left: 8px; font-size: 13.5px; line-height: 20px; }
   .tag { padding: 2px 7px; font-size: 11.5px; }
   .hero { padding-block: 22px 14px; text-align: left; }
+  .hero .wrap { --middle: 270px; } /* a bit above the middle, so the keyboard doesn't cover the box */
   .hero::after { mask: linear-gradient(200deg, #000b, transparent 34%); }
   h1 { font-size: clamp(24px, 8vw, 30px); line-height: 1.15; }
   h1 em { display: block; }

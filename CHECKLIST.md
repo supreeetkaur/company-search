@@ -2,7 +2,7 @@
 
 A box is ticked only after it was checked. "How it was checked" says how. Updated after every step.
 
-Last updated: 29 December 2026, after two changes from practising the video.
+Last updated: 29 December 2026, after the centred start page.
 
 ## What FileSure asked for
 
@@ -109,11 +109,20 @@ Checked at 320, 375 and 1440 px in Chrome.
 ### Changes from practising the video (Supreet's ideas)
 - [x] No companies until someone types or picks a state or status. *Real typing and clicks in Chrome at 320, 375 and 1280 px, and in Safari's engine at 375 and 1280 px.*
 - [x] Emptying the box, with the Clear button or by deleting the text, clears the filters too. *Same checks.*
-- [x] Picking a state or status with an empty box still works, also from a shared link. *Same checks.*
+- [x] A link with only a state or status opens the companies. *Same checks. Since the centred start page, the filters are hidden until there are results, so this is the only way to filter with an empty box.*
 - [x] Clicking a "Try" example clears the filters too. "Did you mean" keeps them. *Same checks.*
 - [x] One line above the results says how they are sorted. *Compared with the real order in 240 searches. It also says when same names stay together, or that the list is A to Z or active first, because the plain rule isn't true there.*
-- [x] The guide still fits. *Dots 1 and 2 are there at the start. Dot 3 appears with the first group of same-name companies. Note 2 now says a name isn't needed.*
+- [x] The guide still fits. *Dot 1 is there at the start. Dot 2 comes in with the filters, and dot 3 with the first group of same-name companies.*
 - [x] Everything from before still works. *All search tests, and the page checks run again on laptop and phone size.*
+
+### Centred start page (Supreet's idea)
+- [x] Heading, box and examples start in the middle, and move up in 0.3 seconds when someone types or clicks an example. *Measured in Chrome at 6 screen sizes.*
+- [x] Typing during the move loses no letters, and changing your mind halfway turns it round smoothly. *Same checks.*
+- [x] On a phone it sits higher, so the keyboard doesn't cover the box. *Worked out from usual keyboard heights. Not on a real phone.*
+- [x] Links with a search or filter open straight at the results. *Position recorded from the first moment the page is drawn.*
+- [x] No movement for people who turned motion off. *Same checks.*
+- [x] Typing before the list has loaded works, and a list that fails to load still shows its message. *List held back and blocked on purpose.*
+- [x] Search rules and plus signs unchanged. *Search files not touched. The top was compared with the live page, pixel by pixel.*
 
 ### Still to do
 - [x] Step 2: this checklist
@@ -155,6 +164,7 @@ Checked at 320, 375 and 1440 px in Chrome.
 | Filter buttons were cut off beside a long count on a phone, and the "Copy" button wrapped onto two lines | AI, in the real page | The count can drop below, and the button says "Copy number" |
 | A picked state stayed on after the box was cleared, and hid companies from the next search | **Supreet**, practising for the video | Emptying the box clears the filters |
 | In Safari's engine the new start page had a long blank stretch before the footer | AI, checking there after Chrome looked right | The page marks the start page itself, instead of a style rule Safari was slow to notice |
+| The start page looked empty at the bottom, and number 2 stood alone there | **Supreet**, looking at the live page | Centred start page with only dot 1 |
 | Active was green in some places and grey in others | Claude, in Supreet's other chat | One colour for each status |
 | The top was so tall that only about 2 companies showed on a laptop | Claude, in Supreet's other chat | Shorter top |
 | The "?" dropped onto its own line on a phone | AI, in a screenshot | It stays with the name |

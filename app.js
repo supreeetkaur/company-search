@@ -143,6 +143,15 @@ function view(a, typed, all, results) {
   return message(`No match for ${quoted}`, why, next + (filtersOn() ? clearButton : ''));
 }
 
+// The start page shows only the heading, box and examples. style.css does the moving.
+const onStart = () => document.documentElement.classList.contains('start');
+function setStart(on) {
+  const lost = on && $('bar').contains(document.activeElement); // the filters are about to be hidden
+  document.documentElement.classList.toggle('start', on);
+  if (on) for (const box of $('bar').querySelectorAll('details')) box.open = false;
+  if (lost) $('q').focus({ preventScroll: true });
+}
+
 function draw() {
   $('guide-3').hidePopover?.(); // its dot is about to be redrawn, or to go
   const typed = $('q').value.trim();
@@ -153,12 +162,11 @@ function draw() {
   $('note').innerHTML = note;
   $('count').textContent = count;
   $('output').innerHTML = html;
-  $('results').classList.toggle('start', !html);
+  setStart(!html);
   $('clear-q').hidden = !$('q').value;
   $('clear-filters').hidden = !filtersOn();
-  const closeText = html ? `Show ${companies(results.length)}` : 'Close';
-  drawFilter('state', applyFilters(all, new Set(), filters.status.picked), closeText);
-  drawFilter('status', applyFilters(all, filters.state.picked, new Set()), closeText);
+  drawFilter('state', applyFilters(all, new Set(), filters.status.picked), results.length);
+  drawFilter('status', applyFilters(all, filters.state.picked, new Set()), results.length);
   clearTimeout(announceTimer); // screen readers hear the result once typing pauses
   announceTimer = setTimeout(() => { $('announce').innerHTML = say; writeLink(a.kind === 'long' ? '' : typed); }, 500);
 }
@@ -178,10 +186,11 @@ function readLink() {
 }
 
 const redraw = () => { limit = PAGE; draw(); };
+const update = () => { if (index) redraw(); else setStart(!$('q').value); }; // still loading: move up and say so, and start() draws the answer
 const clearFilters = (which = 'all') => { for (const [key, f] of Object.entries(filters)) if (which === key || which === 'all') f.picked.clear(); };
 
 // The count beside each option is how many you would get by ticking only that one, with what is typed and the other filter.
-function drawFilter(key, results, closeText) {
+function drawFilter(key, results, showing) {
   const box = $(`${key}-filter`), { name, of, picked } = filters[key];
   const counts = [...box.querySelectorAll('label')].map((label) => [label, results.filter((r) => of(r.company) === label.firstChild.value).length]);
   const most = Math.max(1, ...counts.map(([, n]) => n));
@@ -192,7 +201,7 @@ function drawFilter(key, results, closeText) {
   }
   box.querySelector('summary span').textContent = picked.size === 0 ? name : `${name}: ${picked.size === 1 ? [...picked][0] : `${picked.size} picked`}`;
   box.classList.toggle('on', picked.size > 0);
-  box.querySelector('[data-close]').textContent = closeText;
+  box.querySelector('[data-close]').textContent = `Show ${companies(showing)}`;
 }
 
 function setUpFilter(key, options) {
@@ -204,9 +213,10 @@ function setUpFilter(key, options) {
   document.addEventListener('click', (e) => { if (!box.contains(e.target) || e.target === box) box.open = false; }); // on a phone, box itself is the dimmed page behind the sheet
 }
 
-// On a phone: put the keyboard away and bring the results up. On a laptop they are already in view.
-function showResults() {
-  if (matchMedia('(pointer: coarse), (max-width: 820px)').matches) { $('q').blur(); $('results').scrollIntoView(); }
+// On a phone: put the keyboard away and bring the results up, unless the page is already moving up from the start.
+// On a laptop they are already in view.
+function showResults(moving) {
+  if (matchMedia('(pointer: coarse), (max-width: 820px)').matches) { $('q').blur(); if (!moving) $('results').scrollIntoView(); }
   else { $('q').focus({ preventScroll: true }); scrollTo({ top: 0 }); }
 }
 
@@ -264,7 +274,11 @@ document.addEventListener('click', (e) => {
   if (!b) return;
   const { copy: number, search: name, clear } = b.dataset;
   if (number) copy(b);
-  else if (name && index) { if (b.classList.contains('chip')) clearFilters(); $('q').value = name; redraw(); showResults(); }
+  else if (name) {
+    const moving = onStart();
+    if (b.classList.contains('chip')) clearFilters();
+    $('q').value = name; update(); showResults(moving);
+  }
   else if (clear) {
     clearFilters(clear);
     redraw();
@@ -277,14 +291,14 @@ document.addEventListener('click', (e) => {
   } else if ('retry' in b.dataset) start();
 });
 // Emptying the box starts a new search, so the filters go too.
-$('q').addEventListener('input', () => { if (!$('q').value) clearFilters(); if (index) redraw(); });
-$('clear-q').addEventListener('click', () => { $('q').value = ''; clearFilters(); if (index) redraw(); $('q').focus(); });
+$('q').addEventListener('input', () => { if (!$('q').value) clearFilters(); update(); });
+$('clear-q').addEventListener('click', () => { $('q').value = ''; clearFilters(); update(); $('q').focus(); });
 $('form').addEventListener('submit', (e) => { e.preventDefault(); showResults(); });
 
 // Each thing that can go wrong gets its own message, so a mistake in the CSV is never blamed on the internet.
 async function start() {
   const retry = '<button type="button" class="link" data-retry>Try again</button>';
-  const failed = (title, body, extra) => { $('output').innerHTML = message(title, [body], extra).html; };
+  const failed = (title, body, extra) => { setStart(false); $('output').innerHTML = message(title, [body], extra).html; };
   let res, text;
   try {
     res = await fetch('companies.csv');

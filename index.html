@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Company search | FileSure take-home project</title>
   <meta name="description" content="Find a company by name, old name or company number, even with a typo.">
+  <!-- Start in the middle, unless the link has a search or filter in it. Here, so it is decided before anything is drawn. -->
+  <script>document.documentElement.classList.toggle('start', !/[?&](q|state|status)=[^&]/.test(location.search));</script>
   <link rel="icon" href="data:,">
   <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
@@ -88,7 +90,7 @@
   <div popover id="guide-2" class="guide" role="dialog" aria-labelledby="guide-2-title">
     <p class="how"><span>2</span>How to use the filters<button type="button" class="x" popovertarget="guide-2" popovertargetaction="hide" aria-label="Close"></button></p>
     <h2 id="guide-2-title">Pick a state or a status</h2>
-    <p>Tick as many as you like, with or without a name in the box. The count beside each one shows how many companies you would get.</p>
+    <p>Tick as many as you like. The count beside each one shows how many companies you would get.</p>
     <div class="matters"><h3>Why it matters</h3><p>Status shows if a company is still running. Strike Off means it was removed from the register.</p></div>
   </div>
   <div popover id="guide-3" class="guide" role="dialog" aria-labelledby="guide-3-title">
