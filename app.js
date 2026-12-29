@@ -99,13 +99,14 @@ const filterWords = () => [...filters.state.picked, ...filters.status.picked].ma
 
 // Decides what to show: html for the results area, and if there are any, the count and the note above them.
 function view(a, typed, all, results) {
+  if (a.kind === 'empty' && !filtersOn()) return { say: '', html: '' }; // the start page: only the search box, filters and examples
   const quoted = `“${esc(short(typed))}”`;
 
   if (a.kind === 'empty' || a.kind === 'found') {
     const lines = notes(a, results.length);
     const note = lines.length ? `<div class="note"><small>Not an exact match</small><div>${lines.map((l) => `<p>${l}</p>`).join('')}</div></div>` : '';
     if (results.length) {
-      const count = a.kind === 'empty' && !filtersOn() ? `All ${companies(all.length)}` : `${companies(results.length)}${a.state ? ` in ${a.state}` : ''}`;
+      const count = `${companies(results.length)}${a.state ? ` in ${a.state}` : ''}`;
       return { say: [...lines, count].join(' ').replace(/<[^>]*>/g, ' '), note, count, html: listHtml(results) };
     }
     const none = a.kind === 'empty'
@@ -143,10 +144,12 @@ function draw() {
   $('note').innerHTML = note;
   $('count').textContent = count;
   $('output').innerHTML = html;
+  $('results').classList.toggle('start', !html);
   $('clear-q').hidden = !$('q').value;
   $('clear-filters').hidden = !filtersOn();
-  drawFilter('state', applyFilters(all, new Set(), filters.status.picked), results.length);
-  drawFilter('status', applyFilters(all, filters.state.picked, new Set()), results.length);
+  const closeText = html ? `Show ${companies(results.length)}` : 'Close';
+  drawFilter('state', applyFilters(all, new Set(), filters.status.picked), closeText);
+  drawFilter('status', applyFilters(all, filters.state.picked, new Set()), closeText);
   clearTimeout(announceTimer); // screen readers hear the result once typing pauses
   announceTimer = setTimeout(() => { $('announce').innerHTML = say; writeLink(a.kind === 'long' ? '' : typed); }, 500);
 }
@@ -166,9 +169,10 @@ function readLink() {
 }
 
 const redraw = () => { limit = PAGE; draw(); };
+const clearFilters = (which = 'all') => { for (const [key, f] of Object.entries(filters)) if (which === key || which === 'all') f.picked.clear(); };
 
 // The count beside each option is how many you would get by ticking only that one, with what is typed and the other filter.
-function drawFilter(key, results, showing) {
+function drawFilter(key, results, closeText) {
   const box = $(`${key}-filter`), { name, of, picked } = filters[key];
   const counts = [...box.querySelectorAll('label')].map((label) => [label, results.filter((r) => of(r.company) === label.firstChild.value).length]);
   const most = Math.max(1, ...counts.map(([, n]) => n));
@@ -179,7 +183,7 @@ function drawFilter(key, results, showing) {
   }
   box.querySelector('summary span').textContent = picked.size === 0 ? name : `${name}: ${picked.size === 1 ? [...picked][0] : `${picked.size} picked`}`;
   box.classList.toggle('on', picked.size > 0);
-  box.querySelector('[data-close]').textContent = `Show ${companies(showing)}`;
+  box.querySelector('[data-close]').textContent = closeText;
 }
 
 function setUpFilter(key, options) {
@@ -253,7 +257,7 @@ document.addEventListener('click', (e) => {
   if (number) copy(b);
   else if (name && index) { $('q').value = name; redraw(); showResults(); }
   else if (clear) {
-    for (const [key, f] of Object.entries(filters)) if (clear === key || clear === 'all') f.picked.clear();
+    clearFilters(clear);
     redraw();
     if (clear === 'all') $('bar').querySelector('summary').focus({ preventScroll: true }); // this button has just gone
   } else if ('close' in b.dataset) { const box = b.closest('details'); box.open = false; box.querySelector('summary').focus({ preventScroll: true }); }
@@ -263,8 +267,9 @@ document.addEventListener('click', (e) => {
     document.querySelectorAll('.row > summary')[seen]?.focus({ preventScroll: true });
   } else if ('retry' in b.dataset) start();
 });
-$('q').addEventListener('input', () => { if (index) redraw(); });
-$('clear-q').addEventListener('click', () => { $('q').value = ''; if (index) redraw(); $('q').focus(); });
+// Emptying the box starts a new search, so the filters go too.
+$('q').addEventListener('input', () => { if (!$('q').value) clearFilters(); if (index) redraw(); });
+$('clear-q').addEventListener('click', () => { $('q').value = ''; clearFilters(); if (index) redraw(); $('q').focus(); });
 $('form').addEventListener('submit', (e) => { e.preventDefault(); showResults(); });
 
 // Each thing that can go wrong gets its own message, so a mistake in the CSV is never blamed on the internet.

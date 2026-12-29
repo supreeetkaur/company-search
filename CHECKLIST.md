@@ -2,7 +2,7 @@
 
 A box is ticked only after it was checked. "How it was checked" says how. Updated after every step.
 
-Last updated: 28 December 2026, after publishing the code and the page.
+Last updated: 29 December 2026, after two changes from practising the video.
 
 ## What FileSure asked for
 
@@ -26,7 +26,7 @@ Last updated: 28 December 2026, after publishing the code and the page.
 - [x] Best match first, and "Formerly ..." when it matched an old name. *Tests, and the real page.*
 - [x] Filter by state and status, together with the search. *Tests, and the real page.*
 - [x] Each result shows number, state, status, year, capital and old name. *Real page.*
-- [x] Empty search shows all 600 companies, 25 at a time, with "Try" buttons above. *Real page.*
+- [x] Empty search shows the "Try" buttons and filters, and no companies. *Real page. It showed all 600 until 29 December.*
 - [x] No match suggests close names and offers to clear filters. *Real page.*
 - [x] Usable with only a keyboard. *Checked again in step 8, with the guide and compare.*
 - [x] All 20 agreed searches pass. *`node test.js searches`*
@@ -106,6 +106,13 @@ Checked at 320, 375 and 1440 px in Chrome.
 - [x] Before and after screenshots, laptop and phone.
 - [ ] One unexplained miss. *In 2 of about 65 automatic phone runs, one tick right after opening another row didn't register. It didn't happen in about 300 recorded taps. Probably the tap landed while the list was still moving. Try it on a real phone.*
 
+### Changes from practising the video (Supreet's ideas)
+- [x] No companies until someone types or picks a state or status. *Real typing and clicks in Chrome at 320, 375 and 1280 px, and in Safari's engine at 375 and 1280 px.*
+- [x] Emptying the box, with the Clear button or by deleting the text, clears the filters too. *Same checks.*
+- [x] Picking a state or status with an empty box still works, also from a shared link. *Same checks.*
+- [x] The guide still fits. *Dots 1 and 2 are there at the start. Dot 3 appears with the first group of same-name companies. Note 2 now says a name isn't needed.*
+- [x] Everything from before still works. *All search tests, and the page checks run again on laptop and phone size.*
+
 ### Still to do
 - [x] Step 2: this checklist
 - [ ] Step 3: FileSure look. *Built. Only the sharp logo is missing, see below.*
@@ -144,6 +151,8 @@ Checked at 320, 375 and 1440 px in Chrome.
 | "Amalgamated" spilled out of its box when comparing 3 companies on a phone | AI, in a screenshot | Smaller text, and no dot beside it there |
 | The State list ran off the bottom of a short laptop screen and hid its "Show" button | AI, comparing with Supreet's screenshots | Two columns on a laptop |
 | Filter buttons were cut off beside a long count on a phone, and the "Copy" button wrapped onto two lines | AI, in the real page | The count can drop below, and the button says "Copy number" |
+| A picked state stayed on after the box was cleared, and hid companies from the next search | **Supreet**, practising for the video | Emptying the box clears the filters |
+| In Safari's engine the new start page had a long blank stretch before the footer | AI, checking there after Chrome looked right | The page marks the start page itself, instead of a style rule Safari was slow to notice |
 | Active was green in some places and grey in others | Claude, in Supreet's other chat | One colour for each status |
 | The top was so tall that only about 2 companies showed on a laptop | Claude, in Supreet's other chat | Shorter top |
 | The "?" dropped onto its own line on a phone | AI, in a screenshot | It stays with the name |

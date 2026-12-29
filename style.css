@@ -60,6 +60,7 @@ h1 em { color: var(--purple); font-style: normal; }
 
 /* What we changed to get these results */
 main { min-height: calc(100vh - 150px); padding-block: 4px 56px; } /* tall enough that the search box never moves when results get shorter */
+main.start { min-height: 0; } /* nothing typed or picked */
 .note { display: flex; align-items: baseline; gap: 4px 16px; margin-bottom: 8px; padding: 7px 18px; border: 1px solid #e6cdec; border-radius: 12px; background: var(--tint); overflow-wrap: anywhere; animation: fade .16s ease-out; }
 .note small { flex: none; color: var(--deep); font-size: 13px; font-weight: 600; }
 .note p { color: var(--ink); }
@@ -220,7 +221,8 @@ dialog .remove td { border: 0; }
 .names li { display: flex; align-items: center; gap: 12px; min-height: 44px; max-width: 560px; border-bottom: 1px solid var(--line); }
 .names span { margin-left: auto; font-size: 14px; white-space: nowrap; }
 
-footer { border-top: 1px solid var(--line); padding-block: 18px; font-size: 14px; }
+body { min-height: 100vh; min-height: 100svh; }
+footer { position: sticky; top: 100vh; /* sits at the bottom of the screen when the page is short */ border-top: 1px solid var(--line); padding-block: 18px; font-size: 14px; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { translate: 0 100%; } }
 

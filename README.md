@@ -9,8 +9,8 @@ A search page over 600 made-up Indian companies that finds the right one even wh
 - Finds a company by current name, old name or company number, in full or in part.
 - Copes with spelling mistakes, missing or extra spaces, capitals, word order, and Pvt / Private, Ltd / Limited, India / (India).
 - Lets you type the state in the box, such as `manthan logistics kerala`.
-- Starts with all 600 companies, 25 at a time.
-- Filters by state and status, with a count beside each choice.
+- Starts with just the search box, examples and filters. Companies appear, 25 at a time, once you type or pick a state or status.
+- Filters by state and status, with a count beside each choice. Emptying the search box clears the filters too.
 - Puts companies with the exact same name together and shows what differs in bold.
 - Lets you tick 2 or 3 companies and see them side by side, with every difference marked.
 - Keeps the search and filters in the web address, such as `?q=manthan&state=Kerala`, so copying the address shares them.
@@ -74,6 +74,8 @@ Everything runs in the visitor's browser. There is no server, database or framew
 | Search kept in the web address | A "Share" button with its own short links | Nothing to store, and it also survives a reload. Typing doesn't fill up the Back button. Ticked companies are not in the link. |
 | Keep ticked companies when the search changes | Clearing them | People compare companies from different searches. The bar at the bottom always shows how many are picked, and nothing is saved after the page is closed. |
 | The browser's own pop-up and dialog | Writing our own | Escape, tapping outside and keyboard focus are already handled. |
+| Start without a list | Showing all 600 companies first | The first thing to do is search, so nothing competes with the box. |
+| Emptying the box also clears the filters | Keeping them | An old state would quietly hide companies from the next search. |
 | Same-name companies in one group | A plain ranked list | 308 of the 600 share their exact name with another company. |
 
 ## AI chats
